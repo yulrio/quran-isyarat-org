@@ -1,0 +1,17 @@
+aniso8601
+click
+colorama
+flask
+flask-sqlalchemy
+flask-login
+greenlet
+importlib-metadata
+itsdangerous
+Jinja2
+MarkupSafe
+pytz
+six
+SQLAlchemy
+Werkzeug
+zipp
+opencv-python
