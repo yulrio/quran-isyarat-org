@@ -11,7 +11,7 @@ Frames
       <strong>Video {{frames[0].folder}}.mp4 Frames List</strong>
     </div>
     <div class="card-body ">
-      <form method="POST"  action="/frame-edit/{{frames[0].video_id}}" enctype="multipart/form-data">
+      <form method="POST"  action="/frame-edit/{{frames[0].video_id}}">
         <div class="mb-3">
           <a class="btn btn-sm btn-secondary" role="button" href="/video-list">
             Back</a>
@@ -21,11 +21,12 @@ Frames
           <thead>
             <tr class="table-primary">
               <th width="40" class="text-center">#</th>
-              <th width="350" class="text-center">Folder Name</th>
-              <th width="400" class="text-center">Image Name</th>
+              <th width="250" class="text-center">Folder Name</th>
+              <th width="250" class="text-center">Image Name</th>
               <th width="200" class="text-center">Updated At</th>
               <th class="text-center">Image</th>
-              <th width="100" class="text-center">Label</th>
+              <th width="150" class="text-center">Label</th>
+              <th width="150" class="text-center">Word</th>
             </tr>
           </thead>
           <tbody>
@@ -51,6 +52,15 @@ Frames
                   {% for label in labels %}
                     <option value="{{ label.label }}"
                       {{ "selected" if label.label==frame.label }}>{{ label.label }}</option>
+                  {% endfor %}
+                  </select>
+                </td>
+                <td>
+                  <select class="form-control" name="word">
+                    <option value=""></option>
+                  {% for word in words %}
+                    <option value="{{ word.word }}"
+                      {{ "selected" if word.word==frame.word }}>{{ word.word }}</option>
                   {% endfor %}
                   </select>
                   <input type="hidden" class="form-control" name="id" value="{{ frame.id }}">

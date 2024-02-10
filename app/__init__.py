@@ -12,6 +12,7 @@ timezone = pytz.timezone('Asia/Jakarta')
 def create_app():
   # initialitation
   app = Flask(__name__)
+  app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024 
   app.config['SECRET_KEY'] = '123456789qwertyasdf'
   app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DB_NAME}'
 
@@ -31,6 +32,7 @@ def create_app():
   from .routes.frames import frames
   from .routes.crud import cruds
   from .routes.labels import labels
+  from .routes.words import words
 
   # register blueprint
   app.register_blueprint(contents, url_prefix='/')
@@ -41,6 +43,7 @@ def create_app():
   app.register_blueprint(frames, url_prefix='/')
   app.register_blueprint(cruds, url_prefix='/')
   app.register_blueprint(labels, url_prefix='/')
+  app.register_blueprint(words, url_prefix='/')
 
   login_manager = LoginManager()
   login_manager.login_view = 'auth.login'

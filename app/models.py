@@ -38,6 +38,7 @@ class Frame(db.Model):
   folder = db.Column(db.String(150))
   image_name = db.Column(db.String(150), unique=True)
   label = db.Column(db.String(50))
+  word = db.Column(db.String(50))
   created_at = db.Column(db.DateTime(timezone=True), default=func.now())
   updated_at = db.Column(db.DateTime(timezone=True), default=func.now(), onupdate=db.func.now())
   video_id = db.Column(db.Integer, db.ForeignKey('video.id'))
@@ -45,6 +46,12 @@ class Frame(db.Model):
 class Label(db.Model):
   id = db.Column(db.Integer, primary_key=True)
   label = db.Column(db.String(50))
+  created_at = db.Column(db.DateTime(timezone=True), default=func.now())
+  updated_at = db.Column(db.DateTime(timezone=True), default=func.now(), onupdate=db.func.now())
+
+class Word(db.Model):
+  id = db.Column(db.Integer, primary_key=True)
+  word = db.Column(db.String(50))
   created_at = db.Column(db.DateTime(timezone=True), default=func.now())
   updated_at = db.Column(db.DateTime(timezone=True), default=func.now(), onupdate=db.func.now())
 

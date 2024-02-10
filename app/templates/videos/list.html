@@ -1,16 +1,11 @@
-{% extends "base.html" %}
-
-{%block title %}
-Videos
-{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {%block title %} Videos {% endblock %} {% block
+content %}
 <div class="container">
   <div class="card bg-light shadow">
     <div class="card-header bg-success text-light">
       <strong>Videos List</strong>
     </div>
-    <div class="card-body ">
+    <div class="card-body">
       <table class="table table-sm">
         <thead>
           <tr class="table-primary">
@@ -21,19 +16,16 @@ Videos
             <th>Text</th>
             <th width="150" class="text-center">
               <a class="btn btn-sm btn-primary" role="button" href="/video-add">
-                <i class="fa-solid fa-plus"></i></a>
+                <i class="fa-solid fa-plus"></i
+              ></a>
             </th>
           </tr>
         </thead>
         <tbody>
-          {% set count = namespace(value=1) %}
-          {% set class = "table-default" %}
-          {% for video in videos %}
-          {% if video.video_type == "warning" %}
-          {% set class = "table-warning" %}
-          {% elif video.video_type == "danger" %}
-          {% set class = "table-danger" %}
-          {% endif %}
+          {% set count = namespace(value=1) %} {% set class = "table-default" %}
+          {% for video in videos %} {% if video.video_type == "warning" %} {%
+          set class = "table-warning" %} {% elif video.video_type == "danger" %}
+          {% set class = "table-danger" %} {% endif %}
           <tr class="{{ class }}">
             <td class="text-center">{{ count.value }}.</td>
             <td>{{ video.video_name }}</td>
@@ -41,18 +33,34 @@ Videos
             <td>{{ video.gloss }}</td>
             <td>{{ video.text }}</td>
             <td class="text-center">
-              <a class="btn btn-sm btn-success" role="button" data-my-var="{{ video.video_name }}">
-                <i class="fa-solid fa-play"></i></a>
-              <a class="btn btn-sm btn-info" role="button" 
-                href="/frame-edit/{{ video.id }}"><i class="fa-solid fa-film"></i></a>
-              <a class="btn btn-sm btn-secondary" role="button" 
-                href="/video-edit/{{ video.id }}"><i class="fa-solid fa-pen"></i></a>
-              <a class="btn btn-sm btn-danger" role="button" 
-                href="/video-del/{{ video.id }}"><i class="fa-solid fa-trash"></i></a>
+              <a
+                class="btn btn-sm btn-success"
+                role="button"
+                data-my-var="{{ video.video_name }}"
+              >
+                <i class="fa-solid fa-play"></i
+              ></a>
+              <a
+                class="btn btn-sm btn-info"
+                role="button"
+                href="/frame-edit/{{ video.id }}"
+                ><i class="fa-solid fa-film"></i
+              ></a>
+              <a
+                class="btn btn-sm btn-secondary"
+                role="button"
+                href="/video-edit/{{ video.id }}"
+                ><i class="fa-solid fa-pen"></i
+              ></a>
+              <a
+                class="btn btn-sm btn-danger"
+                role="button"
+                href="/video-del/{{ video.id }}"
+                ><i class="fa-solid fa-trash"></i
+              ></a>
             </td>
           </tr>
-          {% set count.value = count.value + 1 %}
-          {% endfor%}
+          {% set count.value = count.value + 1 %} {% endfor%}
         </tbody>
       </table>
     </div>
@@ -61,20 +69,23 @@ Videos
 
 <!-- The Modal -->
 <div class="modal" id="myModal">
-  <div class="modal-dialog modal-sm">
+  <div class="modal-dialog modal-lg">
     <div class="modal-content">
-
       <!-- Modal Header -->
       <div class="modal-header">
         <h4 class="modal-title">Video</h4>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
       </div>
 
       <!-- Modal body -->
       <div class="modal-body text-center">
-        <div class="embed-responsive embed-responsive-16by9">
+        <div class="embed-responsive">
           <video class="embed-responsive-item" controls>
-          <source id="video" src="{{ url_for('videos.videos_datasets', filename='01April_2010_Thursday_heute-6694.mp4' ) }}" type="video/mp4">
+            <source id="video" src="" type="video/mp4" />
             Browser Anda tidak mendukung tag video.
           </video>
         </div>
@@ -82,9 +93,10 @@ Videos
 
       <!-- Modal footer -->
       <div class="modal-footer">
-        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+          Close
+        </button>
       </div>
-
     </div>
   </div>
 </div>
