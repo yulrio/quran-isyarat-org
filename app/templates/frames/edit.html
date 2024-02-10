@@ -35,8 +35,8 @@ Frames
             {% for frame in frames %}
               <tr>
                 <td class="text-center">{{ count.value }}.</td>
-                <td>{{ frame.folder }}</td>
-                <td>{{ frame.image_name }}</td>
+                <td>{{ frame.folder }} </td>
+                <td>{{ frame.image_name }} {{ frame.id }}</td>
                 <td class="text-center">{{ frame.updated_at }}</td>
                 <td class="text-center">
                   <image class="img-thumbnail" width="120"

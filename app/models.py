@@ -15,7 +15,7 @@ class Log(db.Model):
 class User(db.Model, UserMixin):
   id = db.Column(db.Integer, primary_key=True)
   email = db.Column(db.String(150), unique=True)
-  password = db.Column(db.String(150))
+  password = db.Column(db.String(300))
   first_name = db.Column(db.String(150))
   last_name = db.Column(db.String(150))
   role = db.Column(db.String(150), default="user")
@@ -28,6 +28,7 @@ class Video(db.Model):
   video_name = db.Column(db.String(150), unique=True)
   signer = db.Column(db.String(150))
   gloss = db.Column(db.String(250))
+  word = db.Column(db.String(250))
   text = db.Column(db.String(250))
   created_at = db.Column(db.DateTime(timezone=True), default=func.now())
   updated_at = db.Column(db.DateTime(timezone=True), default=func.now(), onupdate=db.func.now())

@@ -15,3 +15,4 @@ SQLAlchemy
 Werkzeug
 zipp
 opencv-python
+mysql-connector-python

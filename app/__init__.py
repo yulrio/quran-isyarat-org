@@ -14,7 +14,8 @@ def create_app():
   app = Flask(__name__)
   app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024 
   app.config['SECRET_KEY'] = '123456789qwertyasdf'
-  app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DB_NAME}'
+  # app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DB_NAME}'
+  app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+mysqlconnector://root:@localhost:3306/db_isyarah'
 
   # create db
   from .models import User, Log

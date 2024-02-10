@@ -73,8 +73,9 @@ def video_add():
         # input data to database
         signer = request.form.get('signer')
         gloss = request.form.get('gloss')
+        word = request.form.get('word')
         text = request.form.get('text')
-        new_video = Video(video_name=filename, signer=signer, gloss=gloss, text=text)
+        new_video = Video(video_name=filename, signer=signer, gloss=gloss, word=word, text=text)
         db.session.add(new_video)
         db.session.commit()
         # save frame to folder 
@@ -127,9 +128,11 @@ def video_edit(videoId):
       # edit data in database
       signer = request.form.get('signer')
       gloss = request.form.get('gloss')
+      word = request.form.get('word')
       text = request.form.get('text')
       video.signer = signer
       video.gloss = gloss
+      video.word = word
       video.text = text
       # commit db
       db.session.commit()
