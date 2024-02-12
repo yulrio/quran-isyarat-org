@@ -17,3 +17,4 @@ zipp
 opencv-python
 mysql-connector-python
 python-dotenv
+opencv-python
