@@ -1,21 +1,29 @@
+import os
 import pytz
 
 from flask import Flask
+from dotenv import load_dotenv
 from sqlalchemy.orm import Session
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 
+load_dotenv()
+db_server = os.getenv('db_server')
+db_port = os.getenv('db_port')
+db_user = os.getenv('db_user')
+db_password = os.getenv('db_password')
+db_name = os.getenv('db_name')
+
 db = SQLAlchemy()
-DB_NAME = "database.sqlite" 
 timezone = pytz.timezone('Asia/Jakarta')
 
 def create_app():
   # initialitation
   app = Flask(__name__)
   app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024 
-  app.config['SECRET_KEY'] = '123456789qwertyasdf'
+  app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
   # app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DB_NAME}'
-  app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+mysqlconnector://root:@localhost:3306/db_isyarah'
+  app.config['SQLALCHEMY_DATABASE_URI'] = f'mysql+mysqlconnector://{db_user}:{db_password}@{db_server}:{db_port}/{db_name}'
 
   # create db
   from .models import User, Log

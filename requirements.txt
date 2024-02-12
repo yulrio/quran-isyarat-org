@@ -16,3 +16,4 @@ Werkzeug
 zipp
 opencv-python
 mysql-connector-python
+python-dotenv
