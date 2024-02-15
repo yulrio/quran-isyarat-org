@@ -28,12 +28,9 @@ class Video(db.Model):
   video_name = db.Column(db.String(150), unique=True)
   title_id = db.Column(db.Integer, db.ForeignKey('title.id'))
   signer = db.Column(db.String(150))
-  gloss = db.Column(db.String(250))
-  word = db.Column(db.String(250))
-  text = db.Column(db.String(250))
   created_at = db.Column(db.DateTime(timezone=True), default=func.now())
   updated_at = db.Column(db.DateTime(timezone=True), default=func.now(), onupdate=db.func.now())
-  frames = db.relationship('Frame')
+  title = db.relationship('Title')
 
 class Frame(db.Model):
   id = db.Column(db.Integer, primary_key=True)
@@ -44,20 +41,23 @@ class Frame(db.Model):
   video_id = db.Column(db.Integer, db.ForeignKey('video.id'))
   created_at = db.Column(db.DateTime(timezone=True), default=func.now())
   updated_at = db.Column(db.DateTime(timezone=True), default=func.now(), onupdate=db.func.now())
+  label = db.relationship('Label')
+  word = db.relationship('Word')
+  video = db.relationship('Video')
+  
+
 
 class Label(db.Model):
   id = db.Column(db.Integer, primary_key=True)
   label = db.Column(db.String(50))
   created_at = db.Column(db.DateTime(timezone=True), default=func.now())
   updated_at = db.Column(db.DateTime(timezone=True), default=func.now(), onupdate=db.func.now())
-  frames = db.relationship('Frame')
 
 class Word(db.Model):
   id = db.Column(db.Integer, primary_key=True)
   word = db.Column(db.String(50))
   created_at = db.Column(db.DateTime(timezone=True), default=func.now())
   updated_at = db.Column(db.DateTime(timezone=True), default=func.now(), onupdate=db.func.now())
-  frames = db.relationship('Frame')
 
 class Title(db.Model):
   id = db.Column(db.Integer, primary_key=True)

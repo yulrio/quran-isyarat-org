@@ -72,11 +72,8 @@ def video_add():
         file.save(os.path.join(VIDEO_FOLDER, filename))
         # input data to database
         signer = request.form.get('signer')
-        gloss = request.form.get('gloss')
-        word = request.form.get('word')
-        text = request.form.get('text')
         title_id = request.form.get('title_id')
-        new_video = Video(video_name=filename, signer=signer, gloss=gloss, word=word, text=text, title_id=title_id)
+        new_video = Video(video_name=filename, signer=signer, title_id=title_id)
         db.session.add(new_video)
         db.session.commit()
         # save frame to folder 
@@ -130,14 +127,8 @@ def video_edit(videoId):
     elif  request.method == 'POST':
       # edit data in database
       signer = request.form.get('signer')
-      gloss = request.form.get('gloss')
-      word = request.form.get('word')
-      text = request.form.get('text')
       title_id = request.form.get('title_id')
       video.signer = signer
-      video.gloss = gloss
-      video.word = word
-      video.text = text
       video.title_id = title_id
       # commit db
       db.session.commit()
