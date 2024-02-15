@@ -42,6 +42,7 @@ def create_app():
   from .routes.crud import cruds
   from .routes.labels import labels
   from .routes.words import words
+  from .routes.titles import titles
 
   # register blueprint
   app.register_blueprint(contents, url_prefix='/')
@@ -53,6 +54,7 @@ def create_app():
   app.register_blueprint(cruds, url_prefix='/')
   app.register_blueprint(labels, url_prefix='/')
   app.register_blueprint(words, url_prefix='/')
+  app.register_blueprint(titles, url_prefix='/')
 
   login_manager = LoginManager()
   login_manager.login_view = 'auth.login'

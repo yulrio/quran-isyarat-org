@@ -11,9 +11,9 @@ cruds = Blueprint('cruds', __name__)
 @login_required
 def crud_gen():
   if request.method == "GET":
-    fields = ['id', 'word', 'created_at', 'updated_at']
-    table = "word"
-    model = "Word"
+    fields = ['id', 'gloss', 'word', 'text', 'created_at', 'updated_at']
+    table = "title"
+    model = "Title"
     add_html = "<form method=\"POST\" action=\"/"+table+"-add\">\n"
     # <div class="mb-3">
     #   <label for="data" class="form-label fw-bold">Data</label>

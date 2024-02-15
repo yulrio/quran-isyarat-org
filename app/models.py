@@ -26,6 +26,7 @@ class User(db.Model, UserMixin):
 class Video(db.Model):
   id = db.Column(db.Integer, primary_key=True)
   video_name = db.Column(db.String(150), unique=True)
+  title_id = db.Column(db.Integer, db.ForeignKey('title.id'))
   signer = db.Column(db.String(150))
   gloss = db.Column(db.String(250))
   word = db.Column(db.String(250))
@@ -49,10 +50,20 @@ class Label(db.Model):
   label = db.Column(db.String(50))
   created_at = db.Column(db.DateTime(timezone=True), default=func.now())
   updated_at = db.Column(db.DateTime(timezone=True), default=func.now(), onupdate=db.func.now())
+  frames = db.relationship('Frame')
 
 class Word(db.Model):
   id = db.Column(db.Integer, primary_key=True)
   word = db.Column(db.String(50))
+  created_at = db.Column(db.DateTime(timezone=True), default=func.now())
+  updated_at = db.Column(db.DateTime(timezone=True), default=func.now(), onupdate=db.func.now())
+  frames = db.relationship('Frame')
+
+class Title(db.Model):
+  id = db.Column(db.Integer, primary_key=True)
+  gloss = db.Column(db.String(250))
+  word = db.Column(db.String(250))
+  text = db.Column(db.String(250))
   created_at = db.Column(db.DateTime(timezone=True), default=func.now())
   updated_at = db.Column(db.DateTime(timezone=True), default=func.now(), onupdate=db.func.now())
 
