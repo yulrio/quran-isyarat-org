@@ -28,13 +28,17 @@ def frame_edit(video_id):
     return render_template('frames/edit.html', frames=frames ,labels=labels, words=words, user=current_user)
   else:
     labels = request.form.getlist('label')
+    labels_id = request.form.getlist('label_id')
     words = request.form.getlist('word')
+    words_id = request.form.getlist('word_id')
     ids = request.form.getlist('id')
     index = 0
-    for label in labels:
+    for label_id in labels_id:
       frame = Frame.query.get(ids[index])
-      frame.label = label
-      frame.word = words[index]
+      # frame.label = label
+      frame.label_id = label_id
+      # frame.word = words[index]
+      frame.word_id = words_id[index]
       frame.updated_at = datetime.now().replace(microsecond=0)
       db.session.commit()
       index += 1

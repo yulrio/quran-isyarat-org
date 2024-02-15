@@ -38,11 +38,11 @@ class Frame(db.Model):
   id = db.Column(db.Integer, primary_key=True)
   folder = db.Column(db.String(150))
   image_name = db.Column(db.String(150), unique=True)
-  label = db.Column(db.String(50))
-  word = db.Column(db.String(50))
   created_at = db.Column(db.DateTime(timezone=True), default=func.now())
   updated_at = db.Column(db.DateTime(timezone=True), default=func.now(), onupdate=db.func.now())
   video_id = db.Column(db.Integer, db.ForeignKey('video.id'))
+  label_id = db.Column(db.Integer, db.ForeignKey('label.id'))
+  word_id = db.Column(db.Integer, db.ForeignKey('word.id'))
 
 class Label(db.Model):
   id = db.Column(db.Integer, primary_key=True)

@@ -47,20 +47,20 @@ Frames
                   </image>
                 </td>
                 <td>
-                  <select class="form-control" name="label">
+                  <select class="form-control" name="label_id">
                     <option value=""></option>
                   {% for label in labels %}
-                    <option value="{{ label.label }}"
-                      {{ "selected" if label.label==frame.label }}>{{ label.label }}</option>
+                    <option value="{{ label.id }}"
+                      {{ "selected" if label.id==frame.label_id }}>{{ label.label }}</option>
                   {% endfor %}
                   </select>
                 </td>
                 <td>
-                  <select class="form-control" name="word">
+                  <select class="form-control" name="word_id">
                     <option value=""></option>
                   {% for word in words %}
-                    <option value="{{ word.word }}"
-                      {{ "selected" if word.word==frame.word }}>{{ word.word }}</option>
+                    <option value="{{ word.id }}"
+                      {{ "selected" if word.id==frame.word_id }}>{{ word.word }}</option>
                   {% endfor %}
                   </select>
                   <input type="hidden" class="form-control" name="id" value="{{ frame.id }}">
