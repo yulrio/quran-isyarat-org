@@ -5,7 +5,7 @@ import shutil
 
 
 from app import db
-from app.models import Video, Frame
+from app.models import Video, Frame, Title
 from datetime import datetime
 from werkzeug.utils import secure_filename
 from flask_login import login_required, current_user
@@ -75,7 +75,8 @@ def video_add():
         gloss = request.form.get('gloss')
         word = request.form.get('word')
         text = request.form.get('text')
-        new_video = Video(video_name=filename, signer=signer, gloss=gloss, word=word, text=text)
+        title_id = request.form.get('title_id')
+        new_video = Video(video_name=filename, signer=signer, gloss=gloss, word=word, text=text, title_id=title_id)
         db.session.add(new_video)
         db.session.commit()
         # save frame to folder 
@@ -88,7 +89,8 @@ def video_add():
         flash('Not allowed file', category='error')
         return redirect(request.url)
     else:
-      return render_template('videos/add.html', user=current_user)
+      titles = Title.query.order_by(Title.text.asc()).all()
+      return render_template('videos/add.html', user=current_user, titles=titles)
 
 @videos.route('/video-del/<videoId>', methods=['GET','POST'])
 @login_required
@@ -123,17 +125,20 @@ def video_edit(videoId):
   video = Video.query.get(videoId)
   if video: 
     if request.method == 'GET':
-      return render_template('videos/edit.html', video=video, user=current_user)
+      titles = Title.query.order_by(Title.text.asc()).all()
+      return render_template('videos/edit.html', video=video, user=current_user, titles=titles)
     elif  request.method == 'POST':
       # edit data in database
       signer = request.form.get('signer')
       gloss = request.form.get('gloss')
       word = request.form.get('word')
       text = request.form.get('text')
+      title_id = request.form.get('title_id')
       video.signer = signer
       video.gloss = gloss
       video.word = word
       video.text = text
+      video.title_id = title_id
       # commit db
       db.session.commit()
       # send flash message

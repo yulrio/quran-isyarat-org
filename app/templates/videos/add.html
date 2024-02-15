@@ -1,17 +1,12 @@
-{% extends "base.html" %}
-
-{%block title %}
-Upload Video
-{% endblock %}
-
-{% block content %}
+{% extends "base.html" %} {%block title %} Upload Video {% endblock %} {% block
+content %}
 <div class="container">
   <div class="card bg-light shadow">
     <div class="card-header bg-success text-light">
       <strong>Add Video</strong>
     </div>
     <div class="card-body">
-      <form method="POST" action="/video-add" enctype = "multipart/form-data">
+      <form method="POST" action="/video-add" enctype="multipart/form-data">
         <div class="mb-3">
           <label for="signer" class="form-labe fw-bold">Signer</label>
           <select class="form-control" name="signer">
@@ -23,25 +18,61 @@ Upload Video
           </select>
         </div>
         <div class="mb-3">
+          <label for="Title" class="form-labe fw-bold">Title</label>
+          <select class="form-control" name="title_id">
+            <option value=""></option>
+            {% for title in titles %}
+            <option value="{{ title.id }}">{{ title.text }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
           <label for="first_name" class="form-label">Gloss</label>
-          <input type="text" class="form-control" name="gloss" id="gloss" placeholder="Enter Gloss">
+          <input
+            type="text"
+            class="form-control"
+            name="gloss"
+            id="gloss"
+            placeholder="Enter Gloss"
+          />
         </div>
         <div class="mb-3">
           <label for="word" class="form-label">Word</label>
-          <input type="text" class="form-control" name="word" id="word" placeholder="Enter Word">
+          <input
+            type="text"
+            class="form-control"
+            name="word"
+            id="word"
+            placeholder="Enter Word"
+          />
         </div>
         <div class="mb-3">
           <label for="text" class="form-label">Text</label>
-          <input type="text" class="form-control" name="text" id="text" placeholder="Enter Text">
+          <input
+            type="text"
+            class="form-control"
+            name="text"
+            id="text"
+            placeholder="Enter Text"
+          />
         </div>
         <div class="mb-3">
           <label for="video" class="form-label">Video</label>
-          <input type="file" class="form-control" name="file" id="file" placeholder="Enter file">
+          <input
+            type="file"
+            class="form-control"
+            name="file"
+            id="file"
+            placeholder="Enter file"
+          />
         </div>
         <div class="mb-3">
           <a class="btn btn-sm btn-secondary" role="button" href="/video-list">
-            Back</a>
-          <button type="submit" class="btn btn-sm btn-primary">Add Video</button>
+            Back</a
+          >
+          <button type="submit" class="btn btn-sm btn-primary">
+            Add Video
+          </button>
         </div>
       </form>
     </div>

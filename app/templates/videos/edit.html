@@ -23,6 +23,15 @@ Upload Video
           </select>
         </div>
         <div class="mb-3">
+          <label for="Title" class="form-labe fw-bold">Title</label>
+          <select class="form-control" name="title_id">
+            <option value=""></option>
+            {% for title in titles %}
+            <option value="{{ title.id }}" {{ "selected" if title.id==video.title_id }}>{{ title.text }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
           <label for="gloss" class="form-label">Gloss</label>
           <input type="text" class="form-control" name="gloss" value="{{ video.gloss }}">
         </div>
