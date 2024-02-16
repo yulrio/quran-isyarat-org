@@ -40,7 +40,7 @@ def save_to_frame(filename, video_id):
     image_name = os.path.join(path,name)
     cv2.imwrite(image_name,image)
     # add data to database
-    new_frame = Frame(folder=get_file_name(filename), image_name=name, label='', video_id=video_id)
+    new_frame = Frame(folder=get_file_name(filename), image_name=name, video_id=video_id)
     db.session.add(new_frame)
     db.session.commit()
   cap.release()
