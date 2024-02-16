@@ -20,7 +20,7 @@ timezone = pytz.timezone('Asia/Jakarta')
 def create_app():
   # initialitation
   app = Flask(__name__)
-  app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024 
+  app.config['MAX_CONTENT_LENGTH'] = 1024
   app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
   # app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DB_NAME}'
   app.config['SQLALCHEMY_DATABASE_URI'] = f'mysql+mysqlconnector://{db_user}:{db_password}@{db_server}:{db_port}/{db_name}'
