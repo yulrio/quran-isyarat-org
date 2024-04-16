@@ -137,7 +137,7 @@ def video_edit(videoId):
   return redirect(url_for('videos.videos_list'))
 
 @videos.route('/video-list', methods=['GET'])
-@login_required
+# @login_required
 def videos_list():
   videos = Video.query.order_by(Video.video_name.asc()).all()
   return render_template('videos/list.html', videos=videos ,user=current_user)

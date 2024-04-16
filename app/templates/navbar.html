@@ -17,7 +17,6 @@
         <li class="nav-item">
           <a class="nav-link" aria-current="page" href="/home">Home</a>
         </li>
-        {% if user.is_authenticated %}
         <li class="nav-item dropdown">
           <a
             class="nav-link dropdown-toggle"
@@ -30,32 +29,35 @@
             Dataset
           </a>
           <ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+            {% if user.is_authenticated %}
             <li><a class="dropdown-item" href="/label-list">Labels</a></li>
             <li><a class="dropdown-item" href="/word-list">Words</a></li>
             <li><a class="dropdown-item" href="/title-list">Titles</a></li>
+            {% endif %}
             <li><a class="dropdown-item" href="/video-list">Videos</a></li>
             <!-- <li><a class="dropdown-item" href="#">Something else here</a></li> -->
           </ul>
         </li>
+        {% if user.is_authenticated and user.role == "admin" %}
         <li class="nav-item">
           <a class="nav-link" aria-current="page" href="/log-list">Logs</a>
         </li>
-        {% if user.role == "admin" %}
         <li class="nav-item">
           <a class="nav-link" href="/user-list">Users</a>
         </li>
         {% endif %}
+        {% if user.is_authenticated %}
         <li class="nav-item">
           <a class="nav-link" href="/logout">Logout ({{user.first_name}})</a>
         </li>
-        {% else %}
+        {% endif %}
+
         <!-- <li class="nav-item">
           <a class="nav-link" href="/signup">Sign Up</a>
         </li> -->
         <!-- <li class="nav-item">
           <a class="nav-link" href="/login">Login</a>
         </li> -->
-        {% endif %}
       </ul>
     </div>
   </div>
