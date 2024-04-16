@@ -42,6 +42,7 @@ content %}
               <a
                 class="btn btn-sm btn-success"
                 role="button"
+                data-my-title="{{ video.title.text }}"
                 data-my-var="{{ video.video_name }}"
               >
                 <i class="fa-solid fa-play"></i
@@ -81,7 +82,7 @@ content %}
     <div class="modal-content">
       <!-- Modal Header -->
       <div class="modal-header">
-        <h4 class="modal-title">Video</h4>
+        <h4 class="modal-title" id="modal-title">Video</h4>
         <button
           type="button"
           class="btn-close"
