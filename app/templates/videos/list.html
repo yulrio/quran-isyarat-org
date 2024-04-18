@@ -3,6 +3,38 @@ content %}
 <div class="container">
   <div class="card bg-light shadow">
     <div class="card-header bg-success text-light">
+      <strong>Searching</strong>
+    </div>
+    <div class="card-body">
+      <form action="video-list" method="POST">
+        <div class="row">
+            <div class="col-md-5">
+              <select class="form-control" name="signer">
+                <option value="">All</option>
+                <option value="signer-1" {{ 'selected' if signer == 'signer-1' }}>Signer-1</option>
+                <option value="signer-2" {{ 'selected' if signer == 'signer-2' }}>Signer-2</option>
+                <option value="signer-3" {{ 'selected' if signer == 'signer-3' }}>Signer-3</option>
+                <option value="signer-4" {{ 'selected' if signer == 'signer-4' }}>Signer-4</option>
+                <option value="signer-5" {{ 'selected' if signer == 'signer-5' }}>Signer-5</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <select class="form-control" name="title_id">
+                <option value="">All</option>
+                {% for title in titles %}
+                <option value="{{ title.id }}" {{ "selected" if title.id==title_id }}>{{ title.text }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-1">
+              <button type="submit" class="btn btn-sm btn-primary">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card-header bg-success text-light">
       <strong>Videos List</strong>
     </div>
     <div class="card-body">

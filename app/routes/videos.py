@@ -136,8 +136,20 @@ def video_edit(videoId):
       flash('Video edited!', category='success')
   return redirect(url_for('videos.videos_list'))
 
-@videos.route('/video-list', methods=['GET'])
-# @login_required
+@videos.route('/video-list', methods=['GET','POST'])
 def videos_list():
-  videos = Video.query.order_by(Video.video_name.asc()).all()
-  return render_template('videos/list.html', videos=videos ,user=current_user)
+  titles = Title.query.order_by(Title.text.asc()).all()
+  videos = Video.query.order_by(Video.video_name.asc())
+  if request.method == 'GET':
+    videos.all()
+    return render_template('videos/list.html', videos=videos ,user=current_user, titles=titles)
+  elif request.method == 'POST':
+    signer = request.form.get('signer')
+    title_id = request.form.get('title_id', type=int)
+    if(signer):
+      videos = videos.filter(Video.signer==signer)
+    if(title_id):
+      videos = videos.filter(Video.title_id==title_id)
+    videos.all()
+    return render_template('videos/list.html', videos=videos ,user=current_user, titles=titles, title_id=title_id, signer=signer)
+    
