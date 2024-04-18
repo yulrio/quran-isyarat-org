@@ -138,18 +138,17 @@ def video_edit(videoId):
 
 @videos.route('/video-list', methods=['GET','POST'])
 def videos_list():
+  signer = request.form.get('signer')
+  title_id = request.form.get('title_id', type=int)
   titles = Title.query.order_by(Title.text.asc()).all()
   videos = Video.query.order_by(Video.video_name.asc())
+  
   if request.method == 'GET':
-    videos.all()
-    return render_template('videos/list.html', videos=videos ,user=current_user, titles=titles)
-  elif request.method == 'POST':
-    signer = request.form.get('signer')
-    title_id = request.form.get('title_id', type=int)
-    if(signer):
-      videos = videos.filter(Video.signer==signer)
-    if(title_id):
-      videos = videos.filter(Video.title_id==title_id)
-    videos.all()
-    return render_template('videos/list.html', videos=videos ,user=current_user, titles=titles, title_id=title_id, signer=signer)
-    
+    signer = 'signer-1'
+  if(signer):
+    videos = videos.filter(Video.signer==signer)
+  if(title_id):
+    videos = videos.filter(Video.title_id==title_id)
+  
+  videos.all()  
+  return render_template('videos/list.html', videos=videos ,user=current_user, titles=titles, title_id=title_id, signer=signer)
