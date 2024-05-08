@@ -35,7 +35,7 @@ def word_add():
 @login_required
 def words_list():
   user = current_user
-  words = Word.query.order_by(Word.updated_at.desc()).all()
+  words = Word.query.order_by(Word.word.asc()).all()
   return render_template('words/list.html', words=words ,user=user)
 
 @words.route('/word-edit/<wordId>', methods=['GET','POST'])

@@ -45,7 +45,7 @@ def title_add():
 @login_required
 def titles_list():
   user = current_user
-  titles = Title.query.order_by(Title.updated_at.desc()).all()
+  titles = Title.query.order_by(Title.text.asc()).all()
   return render_template('titles/list.html', titles=titles ,user=user)
 
 @titles.route('/title-edit/<titleId>', methods=['GET','POST'])
