@@ -22,8 +22,10 @@ $(document).ready(function () {
     $("#video").parent()[0].load();
 
     var myTitle = $(this).data("my-title");
+    myTitle = myTitle + " (" + myVar + ")";
     $("#modal-title").html(myTitle);
     myModal.show();
+
   });
 
   // show the modal
