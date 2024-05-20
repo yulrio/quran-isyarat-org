@@ -23,5 +23,5 @@ def rename_to_lowercase(directory):
     print("Semua nama folder dan file telah diubah menjadi huruf kecil.")
 
 # Contoh penggunaan
-directory_path = 'app/datasets/frames'
+directory_path = 'app/datasets/videos'
 rename_to_lowercase(directory_path)
