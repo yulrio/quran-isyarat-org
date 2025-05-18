@@ -19,3 +19,5 @@ mysql-connector-python
 python-dotenv
 opencv-python
 gunicorn
+flask-wtf
+email_validator

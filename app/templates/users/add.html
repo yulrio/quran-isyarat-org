@@ -12,6 +12,7 @@ Sign Up
     </div>
     <div class="card-body">
       <form method="POST" action="/user-add">
+        {{ form.hidden_tag() }}
         <div class="mb-3">
           <label for="email" class="form-label">Email address</label>
           <input type="email" class="form-control" name="email" id="email" placeholder="Enter Email">

@@ -22,7 +22,7 @@ def create_app():
   app = Flask(__name__)
   app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024 
   app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
-  # app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{DB_NAME}'
+  app.config['WTF_CSRF_ENABLED'] = os.getenv('WTF_CSRF_ENABLED')
   app.config['SQLALCHEMY_DATABASE_URI'] = f'mysql+mysqlconnector://{db_user}:{db_password}@{db_server}:{db_port}/{db_name}'
 
   # create db
