@@ -4,11 +4,11 @@ sleep 10
 # Log waktu eksekusi
 echo "Script executed at $(date)" >> /root/start_script.log
 
-# Pindah ke direktori /home/flask-dataset
-if cd /home/flask-dataset; then
-    echo "Changed directory to /home/flask-dataset" >> /root/start_script.log
+# Pindah ke direktori /var/www/quranisyarat.org/flask-dataset
+if cd /var/www/quranisyarat.org/flask-dataset; then
+    echo "Changed directory to /var/www/quranisyarat.org/flask-dataset" >> /root/start_script.log
 else
-    echo "Failed to change directory to /home/flask-dataset" >> /root/start_script.log
+    echo "Failed to change directory to /var/www/quranisyarat.org/flask-dataset" >> /root/start_script.log
     exit 1
 fi
 
