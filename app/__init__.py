@@ -1,10 +1,11 @@
 import os
 import pytz
 
-from flask import Flask
+from flask import Flask, render_template
 from dotenv import load_dotenv
 from sqlalchemy.orm import Session
-from flask_login import LoginManager
+from flask_login import LoginManager, current_user
+from flask_wtf.csrf import CSRFProtect, CSRFError
 from flask_sqlalchemy import SQLAlchemy
 
 load_dotenv()
@@ -15,6 +16,7 @@ db_password = os.getenv('db_password')
 db_name = os.getenv('db_name')
 
 db = SQLAlchemy()
+csrf = CSRFProtect()
 timezone = pytz.timezone('Asia/Jakarta')
 
 def create_app():
@@ -22,8 +24,19 @@ def create_app():
   app = Flask(__name__)
   app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024 
   app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
-  app.config['WTF_CSRF_ENABLED'] = os.getenv('WTF_CSRF_ENABLED')
+  # env values are strings: only an explicit "false" turns CSRF off
+  app.config['WTF_CSRF_ENABLED'] = os.getenv('WTF_CSRF_ENABLED', '').strip().lower() not in ('false', '0', 'no', 'off')
+  # no expiry, so long labelling sessions can still be saved
+  app.config['WTF_CSRF_TIME_LIMIT'] = None
+  app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
   app.config['SQLALCHEMY_DATABASE_URI'] = f'mysql+mysqlconnector://{db_user}:{db_password}@{db_server}:{db_port}/{db_name}'
+
+  csrf.init_app(app)
+
+  @app.errorhandler(CSRFError)
+  def csrf_error(error):
+    # a page instead of a redirect, so Back still has what was typed
+    return render_template('csrf_error.html', user=current_user), 400
 
   # create db
   from .models import User, Log

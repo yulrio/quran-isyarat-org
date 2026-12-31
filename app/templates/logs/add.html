@@ -10,6 +10,7 @@
     </div>
     <div class="card-body ">
       <form method="POST" action="/log-add">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
           <label for="log_type" class="form-labe fw-bold">Log Type</label>
           <select class="form-control" name="log_type">

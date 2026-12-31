@@ -10,6 +10,7 @@
     </div>
     <div class="card-body ">
       <form method="POST" action="/log-del/{{ log.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
           <label for="log_type" class="form-label fw-bold">Log Type</label>
           <input type="text" class="form-control" name="log_type" id="log_type" value="{{ log.log_type }}" readonly>

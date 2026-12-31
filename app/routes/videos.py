@@ -10,7 +10,7 @@ from app.decorators import admin_required
 from datetime import datetime
 from werkzeug.utils import secure_filename
 from flask_login import current_user
-from flask import Blueprint,render_template, request, flash, jsonify, redirect, url_for, send_from_directory
+from flask import Blueprint,render_template, request, flash, jsonify, redirect, url_for, send_from_directory, current_app
 
 VIDEO_FOLDER = 'app/datasets/videos/'
 FRAME_FOLDER = 'app/datasets/frames/'
@@ -26,30 +26,41 @@ def allowed_file(filename):
 def get_file_name(filename):
   return os.path.splitext(filename)[0]
 
-def save_to_frame(filename, video_id):
-  cap = cv2.VideoCapture(os.path.join(VIDEO_FOLDER, filename))
-  n_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-  path = os.path.join(FRAME_FOLDER, get_file_name(filename))
-  # create frame folder
-  os.mkdir(path)  
-  for frame in range(n_frames):
-    ret, image = cap.read()
-    if ret == False:
+# writes the frames into an existing, empty folder and returns the image names
+def extract_frames(video_path, frame_path, filename):
+  cap = cv2.VideoCapture(video_path)
+  try:
+    if not cap.isOpened():
+      raise ValueError('video cannot be opened')
+    names = []
+    for frame in range(int(cap.get(cv2.CAP_PROP_FRAME_COUNT))):
+      ret, image = cap.read()
+      if not ret:
         break
-    # generate filename
-    name = os.path.splitext(filename)[0] + '-' + '{0:0>3}'.format(frame) + '.jpg'
-    image_name = os.path.join(path,name)
-    cv2.imwrite(image_name,image)
-    # add data to database
-    new_frame = Frame(folder=get_file_name(filename), image_name=name, video_id=video_id)
-    db.session.add(new_frame)
-    db.session.commit()
-  cap.release()
+      # generate filename
+      name = get_file_name(filename) + '-' + '{0:0>3}'.format(frame) + '.jpg'
+      if not cv2.imwrite(os.path.join(frame_path, name), image):
+        raise OSError(f'cannot write {name}')
+      names.append(name)
+    if not names:
+      raise ValueError('no frames in video')
+    return names
+  finally:
+    cap.release()
 
 # Custom static data
 @videos.route('/videos_datasets/<path:filename>')
 def videos_datasets(filename):
   return send_from_directory('datasets/videos/', filename)
+
+# list filters, carried through edit/delete/frame pages under their own names
+# (the video edit form already posts "signer" and "title_id")
+def list_filters():
+  return {key: request.args[key] for key in ('f_signer', 'f_title') if key in request.args}
+
+def list_url():
+  names = {'f_signer': 'signer', 'f_title': 'title_id'}
+  return url_for('videos.videos_list', **{names[key]: value for key, value in list_filters().items()})
 
 # returns (title_id or None, is_valid)
 def form_title_id():
@@ -104,20 +115,39 @@ def video_add():
       flash(f'Video {filename} already exists ({", ".join(duplicates)}). Nothing was uploaded.', category='error')
       return redirect(request.url)
 
-    # save file, "x" mode never overwrites an existing one
-    try:
-      with open(os.path.join(VIDEO_FOLDER, filename), 'xb') as target:
-        file.save(target)
-    except FileExistsError:
-      flash(f'Video {filename} already exists (video file). Nothing was uploaded.', category='error')
-      return redirect(request.url)
-    # input data to database
     signer = request.form.get('signer')
-    new_video = Video(video_name=filename, signer=signer, title_id=title_id)
-    db.session.add(new_video)
-    db.session.commit()
-    # save frame to folder 
-    save_to_frame(filename,new_video.id)
+    video_path = os.path.join(VIDEO_FOLDER, filename)
+    frame_path = os.path.join(FRAME_FOLDER, get_file_name(filename))
+    # only what this request created may be removed again
+    created_file = created_folder = saved = False
+    try:
+      # "x" mode never overwrites an existing file
+      with open(video_path, 'xb') as target:
+        created_file = True
+        file.save(target)
+      os.mkdir(frame_path)
+      created_folder = True
+      names = extract_frames(video_path, frame_path, filename)
+      # video and frames are committed together
+      new_video = Video(video_name=filename, signer=signer, title_id=title_id)
+      db.session.add(new_video)
+      db.session.flush()
+      db.session.add_all([Frame(folder=get_file_name(filename), image_name=name, video_id=new_video.id)
+                          for name in names])
+      db.session.commit()
+      saved = True
+    except Exception:
+      current_app.logger.exception('upload of %s failed', filename)
+      flash(f'Video {filename} could not be processed. Nothing was saved.', category='error')
+      return redirect(request.url)
+    finally:
+      # also runs when gunicorn aborts the request on timeout
+      if not saved:
+        if created_folder:
+          shutil.rmtree(frame_path, ignore_errors=True)
+        if created_file and os.path.isfile(video_path):
+          os.remove(video_path)
+        db.session.rollback()
     # send flash message
     flash('Video added!', category='success')
     return redirect(url_for('videos.videos_list'))
@@ -130,7 +160,8 @@ def video_add():
 def video_del(videoId):
   video = Video.query.get_or_404(videoId)
   if request.method == 'GET':
-    return render_template('videos/del.html', video=video, user=current_user)
+    return render_template('videos/del.html', video=video, user=current_user,
+                           filters=list_filters(), back_url=list_url())
   # delete files
   file_path = os.path.join(VIDEO_FOLDER, video.video_name)
   if os.path.isfile(file_path):
@@ -148,7 +179,7 @@ def video_del(videoId):
   db.session.commit()
   # send flash message
   flash('Video deleted!', category='success')
-  return redirect(url_for('videos.videos_list'))
+  return redirect(list_url())
 
 @videos.route('/video-edit/<int:videoId>', methods=['GET','POST'])
 @admin_required
@@ -156,7 +187,8 @@ def video_edit(videoId):
   video = Video.query.get_or_404(videoId)
   if request.method == 'GET':
     titles = Title.query.order_by(Title.text.asc()).all()
-    return render_template('videos/edit.html', video=video, user=current_user, titles=titles)
+    return render_template('videos/edit.html', video=video, user=current_user, titles=titles,
+                           filters=list_filters(), back_url=list_url())
   # edit data in database
   signer = request.form.get('signer')
   title_id, title_ok = form_title_id()
@@ -169,21 +201,19 @@ def video_edit(videoId):
   db.session.commit()
   # send flash message
   flash('Video edited!', category='success')
-  return redirect(url_for('videos.videos_list'))
+  return redirect(list_url())
 
-@videos.route('/video-list', methods=['GET','POST'])
+@videos.route('/video-list', methods=['GET'])
 def videos_list():
-  signer = request.form.get('signer')
-  title_id = request.form.get('title_id', type=int)
+  # no "signer" parameter means signer-1, an empty one means all
+  signer = request.args.get('signer', 'signer-1')
+  title_id = request.args.get('title_id', type=int)
   titles = Title.query.order_by(Title.text.asc()).all()
   videos = Video.query.order_by(Video.video_name.asc())
-  
-  if request.method == 'GET':
-    signer = 'signer-1'
-  if(signer):
+  if signer:
     videos = videos.filter(Video.signer==signer)
-  if(title_id):
+  if title_id:
     videos = videos.filter(Video.title_id==title_id)
-  
-  videos.all()  
-  return render_template('videos/list.html', videos=videos ,user=current_user, titles=titles, title_id=title_id, signer=signer)
+  filters = {'f_signer': signer, 'f_title': title_id or ''}
+  return render_template('videos/list.html', videos=videos.all(), user=current_user, titles=titles,
+                         title_id=title_id, signer=signer, filters=filters)

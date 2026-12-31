@@ -10,6 +10,7 @@ content %}
       <div class="alert alert-warning">Used by {{ used }} video(s), so it cannot be deleted.</div>
       {% endif %}
       <form method="POST" action="/title-del/{{ data.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
           <label for="gloss" class="form-label fw-bold">Gloss</label>
           <input

@@ -5,18 +5,57 @@ Frames
 {% endblock %}
 
 {% block content %}
+<style>
+  #frame-form img.img-thumbnail { min-width: 80px; }
+  @media (max-width: 767px) {
+    /* keep image, label and word side by side on a phone */
+    .container .container { padding: 0; }
+    .card-body { padding: 0.5rem; }
+    #frame-form .table th, #frame-form .table td { padding-left: 2px; padding-right: 2px; }
+    #frame-form .table-responsive select { min-width: 5.5rem; padding-left: 4px; padding-right: 4px; }
+    /* inline-block keeps the width when the image file is missing */
+    #frame-form img.img-thumbnail { display: inline-block; width: 80px; overflow: hidden; }
+    #frame-form .copy-prev { display: block; margin: 0 auto; }
+  }
+</style>
 <div class="container">
   <div class="card bg-light shadow">
     <div class="card-header bg-success text-light">
       <strong>Video {{ video.video_name }} Frames List</strong>
     </div>
     <div class="card-body ">
-      <form method="POST"  action="/frame-edit/{{ video.id }}">
-        <div class="mb-3">
-          <a class="btn btn-sm btn-secondary" role="button" href="/video-list">
-            Back</a>
-          <button type="submit" class="btn btn-sm btn-primary">Edit Frame</button>
-        </div>
+      <form method="POST" action="{{ url_for('frames.frame_edit', video_id=video.id, **filters) }}" id="frame-form" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- shown by frames.js; these controls have no name, so they are never submitted -->
+        <details class="mb-3 d-none" id="range-tool">
+          <summary class="fw-bold">Apply to a range of frames</summary>
+          <div class="row g-2 mt-1">
+            <div class="col-6 col-md-2">
+              <label class="form-label small mb-0" for="range-from">From #</label>
+              <input type="number" class="form-control form-control-sm" id="range-from" min="1" max="{{ frames|length }}" inputmode="numeric">
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small mb-0" for="range-to">To #</label>
+              <input type="number" class="form-control form-control-sm" id="range-to" min="1" max="{{ frames|length }}" inputmode="numeric">
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label small mb-0" for="range-label">Label</label>
+              <select class="form-select form-select-sm" id="range-label">
+                <option value="">(keep)</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label small mb-0" for="range-word">Word</label>
+              <select class="form-select form-select-sm" id="range-word">
+                <option value="">(keep)</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex align-items-end">
+              <button type="button" class="btn btn-sm btn-outline-primary w-100" id="range-apply">Apply</button>
+            </div>
+          </div>
+          <div class="small mt-1" id="range-message" role="status"></div>
+        </details>
         <div class="table-responsive">
         <table class="table table-sm">
           <thead>
@@ -31,55 +70,57 @@ Frames
             </tr>
           </thead>
           <tbody>
-            {% set count = namespace(value=1) %}
-            {% set class = "table-default" %}
             {% for frame in frames %}
               <tr>
-                <td class="text-center">{{ count.value }}.</td>
+                <td class="text-center">{{ loop.index }}.
+                  {% if not loop.first %}
+                  <button type="button" class="btn btn-sm btn-outline-secondary copy-prev d-none" title="Copy from previous row" aria-label="Copy from previous row">&uarr;</button>
+                  {% endif %}
+                </td>
                 <td class="d-none d-md-table-cell">{{ frame.folder }} </td>
                 <td class="d-none d-md-table-cell">{{ frame.image_name }} {{ frame.id }}</td>
                 <td class="text-center d-none d-md-table-cell">{{ frame.updated_at }}</td>
                 <td class="text-center">
-                  <img class="img-thumbnail" width="120" style="min-width: 80px" loading="lazy" alt="{{ frame.image_name }}"
-                    src="{{ url_for('frames.frames_datasets',
-                    foldername=frame.folder, filename=frame.image_name) }}"
-                    data-my-var="{{ url_for('frames.frames_datasets',
-                    foldername=frame.folder, filename=frame.image_name) }}" />
+                  {% set src = url_for('frames.frames_datasets', foldername=frame.folder, filename=frame.image_name) %}
+                  <img class="img-thumbnail" width="120" loading="lazy" alt="{{ frame.image_name }}" src="{{ src }}" data-my-var="{{ src }}" />
                 </td>
+                {# each select keeps its current value in the HTML, so saving works without JS #}
                 <td>
-                  <select class="form-control" name="label_id">
+                  <select class="form-control" name="label_id" data-list="label" data-initial="{{ frame.label_id or '' }}">
                     <option value=""></option>
-                  {% for label in labels %}
-                    <option value="{{ label.id }}"
-                      {{ "selected" if label.id==frame.label_id }}>{{ label.label }}</option>
-                  {% endfor %}
+                    {% if frame.label_id %}<option value="{{ frame.label_id }}" selected>{{ label_names.get(frame.label_id, frame.label_id) }}</option>{% endif %}
                   </select>
                 </td>
                 <td>
-                  <select class="form-control" name="word_id">
+                  <select class="form-control" name="word_id" data-list="word" data-initial="{{ frame.word_id or '' }}">
                     <option value=""></option>
-                  {% for word in words %}
-                    <option value="{{ word.id }}"
-                      {{ "selected" if word.id==frame.word_id }}>{{ word.word }}</option>
-                  {% endfor %}
+                    {% if frame.word_id %}<option value="{{ frame.word_id }}" selected>{{ word_names.get(frame.word_id, frame.word_id) }}</option>{% endif %}
                   </select>
-                  <input type="hidden" class="form-control" name="id" value="{{ frame.id }}">
+                  <input type="hidden" name="id" value="{{ frame.id }}">
                 </td>
               </tr>
-              {% set count.value = count.value + 1 %}
-            {% endfor%}
+            {% endfor %}
           </tbody>
         </table>
         </div>
-        <div class="mb-3">
-          <a class="btn btn-sm btn-secondary" role="button" href="/video-list">
+        <div class="sticky-bottom bg-light border-top py-2 d-flex flex-wrap align-items-center gap-2">
+          <a class="btn btn-sm btn-secondary" role="button" href="{{ back_url }}">
             Back</a>
-          <button type="submit" class="btn btn-sm btn-primary">Edit Frame</button>
+          <button type="submit" class="btn btn-sm btn-primary">Save</button>
+          <span class="small">Without label: <strong id="unlabelled">{{ frames|selectattr('label_id', 'none')|list|length }}</strong> / {{ frames|length }}</span>
+          <span class="small text-danger d-none" id="unsaved">Unsaved changes</span>
         </div>
       </form>
     </div>
   </div>
 </div>
+
+<script type="application/json" id="frame-options">
+  {
+    "label": [{% for label in labels %}[{{ label.id }}, {{ label.label|tojson }}]{{ "," if not loop.last }}{% endfor %}],
+    "word": [{% for word in words %}[{{ word.id }}, {{ word.word|tojson }}]{{ "," if not loop.last }}{% endfor %}]
+  }
+</script>
 
 <!-- The Modal -->
 <div class="modal" id="myModal">
@@ -108,3 +149,7 @@ Frames
   </div>
 </div>
 {% endblock%}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/frames.js') }}"></script>
+{% endblock %}

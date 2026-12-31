@@ -7,6 +7,7 @@ content %}
     </div>
     <div class="card-body">
       <form method="POST" action="/title-add">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
           <label for="gloss" class="form-label fw-bold">Gloss</label>
           <input

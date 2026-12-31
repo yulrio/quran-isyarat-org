@@ -12,6 +12,7 @@
       <div class="alert alert-warning">Used by {{ used }} frame(s), so it cannot be deleted.</div>
       {% endif %}
       <form method="POST" action="/label-del/{{ data.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
           <label for="label" class="form-label fw-bold">label</label>
           <input type="text" class="form-control" name="label" id="label" value="{{ data.label }}" readonly>

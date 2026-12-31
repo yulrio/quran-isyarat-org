@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %} Form expired {% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="alert alert-warning" role="alert">
+    <h5>Nothing was saved: this form has expired or is not valid.</h5>
+    <p class="mb-0">Go back, reload the page, then try again. Reloading clears what you typed, so note any unsaved changes first.</p>
+  </div>
+  <button type="button" class="btn btn-sm btn-secondary" onclick="history.back()">Back</button>
+  <a class="btn btn-sm btn-primary" role="button" href="{{ request.full_path }}">Open the form again</a>
+</div>
+{% endblock %}

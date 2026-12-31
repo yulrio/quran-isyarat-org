@@ -21,7 +21,7 @@ else
 fi
 
 # Jalankan aplikasi Flask menggunakan Gunicorn
-if gunicorn --bind 0.0.0.0:5000 main:app --daemon --limit-request-line 0; then
+if gunicorn --bind 0.0.0.0:5000 main:app --daemon --limit-request-line 0 --timeout 300; then
     echo "Gunicorn started successfully at $(date)" >> /root/start_script.log
 else
     echo "Failed to start Gunicorn" >> /root/start_script.log

@@ -6,7 +6,7 @@ content %}
       <strong>Searching</strong>
     </div>
     <div class="card-body">
-      <form action="video-list" method="POST">
+      <form action="/video-list" method="GET">
         <div class="row">
             <div class="col-md-5">
               <select class="form-control" name="signer">
@@ -84,19 +84,19 @@ content %}
               <a
                 class="btn btn-sm btn-secondary"
                 role="button"
-                href="/video-edit/{{ video.id }}"
+                href="{{ url_for('videos.video_edit', videoId=video.id, **filters) }}"
                 ><i class="fa-solid fa-pen"></i
               ></a>
               <a
                 class="btn btn-sm btn-danger"
                 role="button"
-                href="/video-del/{{ video.id }}"
+                href="{{ url_for('videos.video_del', videoId=video.id, **filters) }}"
                 ><i class="fa-solid fa-trash"></i
               ></a>
               <a
                 class="btn btn-sm btn-info"
                 role="button"
-                href="/frame-edit/{{ video.id }}"
+                href="{{ url_for('frames.frame_edit', video_id=video.id, **filters) }}"
                 ><i class="fa-solid fa-film"></i
               ></a>
               {% endif %}

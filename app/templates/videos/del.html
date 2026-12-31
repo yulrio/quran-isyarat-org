@@ -6,7 +6,8 @@ content %}
       <strong>Delete Video</strong>
     </div>
     <div class="card-body">
-      <form method="POST" action="/video-del/{{ video.id }}">
+      <form method="POST" action="{{ url_for('videos.video_del', videoId=video.id, **filters) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
           <label for="signer" class="form-labe fw-bold">Signer</label>
           <input
@@ -38,7 +39,7 @@ content %}
           />
         </div>
         <div class="mb-3">
-          <a class="btn btn-sm btn-secondary" role="button" href="/video-list">
+          <a class="btn btn-sm btn-secondary" role="button" href="{{ back_url }}">
             Back</a
           >
           <button type="submit" class="btn btn-sm btn-danger">

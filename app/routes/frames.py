@@ -3,6 +3,7 @@ import os
 from app import db
 from app.models import Frame, Label, Word, Video
 from app.decorators import admin_required
+from app.routes.videos import list_filters, list_url
 from sqlalchemy.exc import SQLAlchemyError
 from datetime import datetime
 from flask_login import current_user
@@ -36,8 +37,11 @@ def frame_edit(video_id):
     labels = Label.query.order_by(Label.label.asc()).all()
     words = Word.query.order_by(Word.word.asc()).all()      
     #get frame data
-    frames = Frame.query.filter(Frame.video_id==video.id).all()
-    return render_template('frames/edit.html', video=video, frames=frames ,labels=labels, words=words, user=current_user)
+    frames = Frame.query.filter(Frame.video_id==video.id).order_by(Frame.id).all()
+    return render_template('frames/edit.html', video=video, frames=frames ,labels=labels, words=words, user=current_user,
+                           label_names={label.id: label.label for label in labels},
+                           word_names={word.id: word.word for word in words},
+                           filters=list_filters(), back_url=list_url())
 
   labels_id = request.form.getlist('label_id')
   words_id = request.form.getlist('word_id')
@@ -53,17 +57,18 @@ def frame_edit(video_id):
                for frame_id, label_id, word_id in zip(ids, labels_id, words_id)]
     now = datetime.now().replace(microsecond=0)
     for frame, label_id, word_id in changes:
-      frame.label_id = label_id
-      frame.word_id = word_id
-      frame.updated_at = now
+      if (frame.label_id, frame.word_id) != (label_id, word_id):
+        frame.label_id = label_id
+        frame.word_id = word_id
+        frame.updated_at = now
     db.session.commit()
   except (ValueError, KeyError):
     db.session.rollback()
     flash('Frames not saved: invalid data. Reload the page and try again.', category='error')
-    return redirect(url_for('frames.frame_edit', video_id=video.id))
+    return redirect(url_for('frames.frame_edit', video_id=video.id, **list_filters()))
   except SQLAlchemyError:
     db.session.rollback()
     flash('Frames not saved: database error.', category='error')
-    return redirect(url_for('frames.frame_edit', video_id=video.id))
+    return redirect(url_for('frames.frame_edit', video_id=video.id, **list_filters()))
   flash('Frames saved!', category='success')
-  return redirect(url_for('videos.videos_list'))
+  return redirect(list_url())

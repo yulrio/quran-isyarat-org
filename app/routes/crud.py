@@ -15,6 +15,7 @@ def crud_gen():
     table = "title"
     model = "Title"
     add_html = "<form method=\"POST\" action=\"/"+table+"-add\">\n"
+    add_html += "<input type=\"hidden\" name=\"csrf_token\" value=\"{{ csrf_token() }}\">\n"
     # <div class="mb-3">
     #   <label for="data" class="form-label fw-bold">Data</label>
     #   <textarea name="data" id="data" class="form-control"></textarea>
@@ -31,6 +32,7 @@ def crud_gen():
     add_html += "</form>"
 
     edit_html = "<form method=\"POST\" action=\"/"+table+"-edit/{{ data."+fields[0]+" }}\">\n"
+    edit_html += "<input type=\"hidden\" name=\"csrf_token\" value=\"{{ csrf_token() }}\">\n"
     for field in fields:
       edit_html += "<div class=\"mb-3\">\n"
       edit_html += "   <label for=\""+field+"\" class=\"form-label fw-bold\">"+field+"</label>\n"
@@ -44,6 +46,7 @@ def crud_gen():
     edit_html += "</form>"
 
     del_html = "<form method=\"POST\" action=\"/"+table+"-del/{{ data."+fields[0]+" }}\">\n"
+    del_html += "<input type=\"hidden\" name=\"csrf_token\" value=\"{{ csrf_token() }}\">\n"
     for field in fields:
       del_html += "<div class=\"mb-3\">\n"
       del_html += "   <label for=\""+field+"\" class=\"form-label fw-bold\">"+field+"</label>\n"

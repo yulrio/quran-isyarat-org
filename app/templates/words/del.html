@@ -13,6 +13,7 @@
       <div class="alert alert-warning">Used by {{ used }} frame(s), so it cannot be deleted.</div>
       {% endif %}
       <form method="POST" action="/word-del/{{ data.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="mb-3">
           <label for="id" class="form-label fw-bold">id</label>
           <input
