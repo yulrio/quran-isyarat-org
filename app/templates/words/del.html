@@ -1,70 +1,35 @@
 {% extends "base.html" %}
 
-{%block title %} Delete Word {% endblock %} 
+{% block title %}Delete word{% endblock %}
 
-{% block content%}
-<div class="container">
-  <div class="card bg-light shadow">
-    <div class="card-header bg-success text-light">
-      <strong>Delete Word</strong>
-    </div>
-    <div class="card-body ">
-      {% if used %}
-      <div class="alert alert-warning">Used by {{ used }} frame(s), so it cannot be deleted.</div>
-      {% endif %}
-      <form method="POST" action="/word-del/{{ data.id }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="mb-3">
-          <label for="id" class="form-label fw-bold">id</label>
-          <input
-            type="text"
-            class="form-control"
-            name="id"
-            id="id"
-            value="{{ data.id }}"
-            readonly
-          />
-        </div>
-        <div class="mb-3">
-          <label for="word" class="form-label fw-bold">word</label>
-          <input
-            type="text"
-            class="form-control"
-            name="word"
-            id="word"
-            value="{{ data.word }}"
-            readonly
-          />
-        </div>
-        <div class="mb-3">
-          <label for="created_at" class="form-label fw-bold">created_at</label>
-          <input
-            type="text"
-            class="form-control"
-            name="created_at"
-            id="created_at"
-            value="{{ data.created_at }}"
-            readonly
-          />
-        </div>
-        <div class="mb-3">
-          <label for="updated_at" class="form-label fw-bold">updated_at</label>
-          <input
-            type="text"
-            class="form-control"
-            name="updated_at"
-            id="updated_at"
-            value="{{ data.updated_at }}"
-            readonly
-          />
-        </div>
-        <div class="mb-3">
-          <input type="hidden" name="id" value="{{ data.id }}" />
-          <a class="btn btn-sm btn-secondary" role="button" href="/word-list">Back</a>
-          <button type="submit" class="btn btn-sm btn-danger" {{ "disabled" if used }}>Delete word</button>
-        </div>
-      </form>
-    </div>
+{% block content %}
+<div class="sheet">
+<header class="page-head">
+  <div>
+    <h1>Delete word</h1>
   </div>
+</header>
+  {% if used %}
+  <div class="alert alert-warning">Used by {{ used }} frame(s), so it cannot be deleted.</div>
+  {% endif %}
+  <form method="POST" action="/word-del/{{ data.id }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <dl class="facts">
+      <div><dt>ID</dt><dd>{{ data.id }}</dd></div>
+      <div><dt>Word</dt><dd>{{ data.word }}</dd></div>
+      <div><dt>Created at</dt><dd>{{ data.created_at }}</dd></div>
+      <div><dt>Updated at</dt><dd>{{ data.updated_at }}</dd></div>
+    </dl>
+    <input type="hidden" name="id" value="{{ data.id }}">
+    <input type="hidden" name="word" value="{{ data.word }}">
+    <input type="hidden" name="created_at" value="{{ data.created_at }}">
+    <input type="hidden" name="updated_at" value="{{ data.updated_at }}">
+    <p class="consequence">{% if used %}Change the word on those frames first.{% else %}The word is removed permanently. No frame uses it.{% endif %}</p>
+    <div class="form-actions">
+      <input type="hidden" name="id" value="{{ data.id }}">
+      <a class="btn btn-secondary" href="/word-list">Back</a>
+      <button type="submit" class="btn btn-danger" {{ "disabled" if used }}>Delete word</button>
+    </div>
+  </form>
 </div>
 {% endblock %}

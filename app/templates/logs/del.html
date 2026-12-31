@@ -1,32 +1,28 @@
 {% extends "base.html" %}
 
-{%block title %} Delete Log {% endblock %}
+{% block title %}Delete log{% endblock %}
 
 {% block content %}
-<div class="container">
-  <div class="card bg-light shadow">
-    <div class="card-header bg-success text-light">
-      <strong>Delete Log</strong>
-    </div>
-    <div class="card-body ">
-      <form method="POST" action="/log-del/{{ log.id }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="mb-3">
-          <label for="log_type" class="form-label fw-bold">Log Type</label>
-          <input type="text" class="form-control" name="log_type" id="log_type" value="{{ log.log_type }}" readonly>
-        </div>
-        <div class="mb-3">
-          <label for="data" class="form-label fw-bold">Data</label>
-          <textarea name="data" id="data" class="form-control" readonly>{{ log.data }}</textarea>
-        </div>
-        <div class="mb-3">
-          <input type="hidden" name="id" value="{{ log.id }}">
-          <a class="btn btn-sm btn-secondary" role="button" href="/log-list">
-            Back</a>
-          <button type="submit" class="btn btn-sm btn-danger">Delete Log</button>
-        </div>
-      </form>
-    </div>
+<div class="sheet">
+<header class="page-head">
+  <div>
+    <h1>Delete log</h1>
   </div>
+</header>
+  <form method="POST" action="/log-del/{{ log.id }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <dl class="facts">
+      <div><dt>Log type</dt><dd>{{ (log.log_type or "default")|capitalize }}</dd></div>
+      <div><dt>Data</dt><dd>{{ log.data }}</dd></div>
+    </dl>
+    <input type="hidden" name="log_type" value="{{ log.log_type }}">
+    <textarea name="data" hidden readonly>{{ log.data }}</textarea>
+    <p class="consequence">This log entry is removed permanently.</p>
+    <div class="form-actions">
+      <input type="hidden" name="id" value="{{ log.id }}">
+      <a class="btn btn-secondary" href="/log-list">Back</a>
+      <button type="submit" class="btn btn-danger">Delete log</button>
+    </div>
+  </form>
 </div>
 {% endblock %}

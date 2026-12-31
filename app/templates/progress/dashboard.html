@@ -1,102 +1,99 @@
 {% extends "base.html" %}
 
-{% block title %} Progress {% endblock %}
+{% block title %}Progress{% endblock %}
 
 {% block content %}
-{% macro bar(item) %}
-<div class="small">{{ item.percent }}% <span class="text-muted">({{ item.labelled }} / {{ item.total }})</span></div>
-<div class="progress" style="height: 6px" role="progressbar" aria-label="Labelled frames" aria-valuenow="{{ item.percent }}" aria-valuemin="0" aria-valuemax="100">
-  <div class="progress-bar bg-success" style="width: {{ item.percent }}%"></div>
+{% macro bar(item, label, cls='thin-bar') %}
+<div class="progress {{ cls }}" role="progressbar" aria-label="{{ label }}" aria-valuenow="{{ item.percent }}" aria-valuemin="0" aria-valuemax="100">
+  <div class="progress-bar" style="width: {{ item.percent }}%"></div>
 </div>
 {% endmacro %}
 {% set is_admin = user.role == 'admin' %}
-<div class="card bg-light shadow">
-  <div class="card-header bg-success text-light">
-    <strong>Labelling Progress</strong>
+<header class="page-head">
+  <div>
+    <h1>Labelling progress</h1>
+    <p>{{ video_count - unfinished_count }} of {{ video_count }} videos finished</p>
   </div>
-  <div class="card-body">
-    <h2 class="h5">All videos</h2>
-    {{ bar(overall) }}
-    <div class="small mt-1">Videos not finished: <strong>{{ unfinished_count }}</strong> / {{ video_count }}</div>
-
-    <div class="d-flex flex-wrap gap-2 mt-3">
-      {% if next_video %}
-      <a class="btn btn-sm btn-primary" role="button" href="{{ url_for('frames.frame_edit', video_id=next_video.id, f_signer=next_video.signer) }}">Next unfinished video</a>
-      {% endif %}
-      {% if is_admin %}
-      <a class="btn btn-sm btn-outline-primary" role="button" href="{{ url_for('progress.export_csv') }}">Export CSV</a>
-      {% endif %}
-    </div>
-
-    {% if duplicates %}
-    <div class="alert alert-warning mt-3 mb-0 text-break">
-      <strong>Duplicate label names</strong> (identical text, different ID):
-      <ul class="mb-0">
-        {% for group in duplicates %}
-        <li>{% for id, name in group %}{{ name }} (ID {{ id }}){{ ", " if not loop.last }}{% endfor %}</li>
-        {% endfor %}
-      </ul>
-    </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if next_video %}
+    <a class="btn btn-primary" href="{{ url_for('frames.frame_edit', video_id=next_video.id, f_signer=next_video.signer) }}">Next unfinished video</a>
     {% endif %}
-    {% if lookalikes %}
-    <div class="alert alert-info mt-3 mb-0 text-break">
-      <details>
-        <summary>{{ lookalikes|length }} group(s) of similar label names (diacritics or capitals only)</summary>
-        <p class="small mt-2 mb-1">These are different labels, not identical duplicates, although the database sorts and searches them as equal. Do not merge them without checking.</p>
-        <ul class="mb-0">
-          {% for group in lookalikes %}
-          <li>{% for id, name in group %}{{ name }} (ID {{ id }}){{ ", " if not loop.last }}{% endfor %}</li>
-          {% endfor %}
-        </ul>
-      </details>
-    </div>
+    {% if is_admin %}
+    <a class="btn btn-secondary" href="{{ url_for('progress.export_csv') }}">Export CSV</a>
     {% endif %}
-
-    <h2 class="h5 mt-4">Per signer</h2>
-    <table class="table table-sm align-middle">
-      <thead>
-        <tr class="table-primary">
-          <th width="35%">Signer</th>
-          <th>Labelled</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for signer, item in signers %}
-        <tr>
-          <td class="text-break">{{ signer or '(no signer)' }}</td>
-          <td>{{ bar(item) }}</td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-
-    <h2 class="h5 mt-4">Per video</h2>
-    <div class="btn-group mb-2" role="group" aria-label="Video filter">
-      <a class="btn btn-sm {{ 'btn-outline-secondary' if show_unfinished else 'btn-secondary' }}" href="{{ url_for('progress.dashboard') }}">All</a>
-      <a class="btn btn-sm {{ 'btn-secondary' if show_unfinished else 'btn-outline-secondary' }}" href="{{ url_for('progress.dashboard', show='unfinished') }}">Not finished</a>
-    </div>
-    <table class="table table-sm align-middle">
-      <thead>
-        <tr class="table-primary">
-          <th width="55%">Video</th>
-          <th>Labelled</th>
-          <th width="44" class="text-center">Label</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for video in videos %}
-        <tr>
-          <td class="text-break">{{ video.name }}<div class="small text-muted">{{ video.signer or '(no signer)' }}</div></td>
-          <td>{% if video.total %}{{ bar(video) }}{% else %}<span class="small text-muted">No frames</span>{% endif %}</td>
-          <td class="text-center">
-            <a class="btn btn-sm btn-secondary" role="button" title="Label frames" aria-label="Label frames of {{ video.name }}" href="{{ url_for('frames.frame_edit', video_id=video.id, f_signer=video.signer) }}"><i class="fa-solid fa-pen"></i></a>
-          </td>
-        </tr>
-        {% else %}
-        <tr><td colspan="3">No videos to show.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
   </div>
+</header>
+
+<div class="overall">
+  <strong>{{ overall.percent }}%</strong>
+  <span>{{ "{:,}".format(overall.labelled) }} of {{ "{:,}".format(overall.total) }} frames labelled</span>
 </div>
+{{ bar(overall, 'All videos', 'overall-bar') }}
+<p>Videos not finished: <strong>{{ unfinished_count }}</strong> / {{ video_count }}</p>
+
+{% if duplicates %}
+<div class="alert alert-warning text-break">
+  <strong>Duplicate label names</strong> (identical text, different ID):
+  <ul class="mb-0">
+    {% for group in duplicates %}
+    <li>{% for id, name in group %}{{ name }} (ID {{ id }}){{ ", " if not loop.last }}{% endfor %}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% if lookalikes %}
+<div class="alert alert-info text-break">
+  <details>
+    <summary>{{ lookalikes|length }} group(s) of similar label names (diacritics or capitals only)</summary>
+    <p class="small mt-2 mb-1">These are different labels, not identical duplicates, although the database sorts and searches them as equal. Do not merge them without checking.</p>
+    <ul class="mb-0">
+      {% for group in lookalikes %}
+      <li>{% for id, name in group %}{{ name }} (ID {{ id }}){{ ", " if not loop.last }}{% endfor %}</li>
+      {% endfor %}
+    </ul>
+  </details>
+</div>
+{% endif %}
+
+<h2 class="section-title">Signers compared</h2>
+<ul class="signers">
+  {% for signer, item in signers %}
+  <li>
+    <span><strong>{{ signer or '(no signer)' }}</strong></span>
+    {{ bar(item, 'Labelled frames, ' ~ (signer or 'no signer'), '') }}
+    <span>{{ item.percent }}% ({{ item.labelled }} / {{ item.total }})</span>
+  </li>
+  {% endfor %}
+</ul>
+
+<h2 class="section-title">Per video</h2>
+<div class="btn-group mb-2" role="group" aria-label="Video filter">
+  <a class="btn btn-sm {{ 'btn-outline-secondary' if show_unfinished else 'btn-primary' }}" {% if not show_unfinished %}aria-current="true"{% endif %} href="{{ url_for('progress.dashboard') }}">All</a>
+  <a class="btn btn-sm {{ 'btn-primary' if show_unfinished else 'btn-outline-secondary' }}" {% if show_unfinished %}aria-current="true"{% endif %} href="{{ url_for('progress.dashboard', show='unfinished') }}">Not finished</a>
+</div>
+<table class="table list-table stack">
+  <thead>
+    <tr>
+      <th scope="col">Video</th>
+      <th scope="col" class="w-50">Labelled</th>
+      <th scope="col" class="acts">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for video in videos %}
+    <tr>
+      <td>{{ video.name }}<div class="small text-muted">{{ video.signer or '(no signer)' }}</div></td>
+      <td>
+        {% if video.total %}
+        <div class="small">{{ video.percent }}% ({{ video.labelled }} / {{ video.total }})</div>
+        {{ bar(video, 'Labelled frames of ' ~ video.name) }}
+        {% else %}<span class="small text-muted">No frames</span>{% endif %}
+      </td>
+      <td class="acts"><a href="{{ url_for('frames.frame_edit', video_id=video.id, f_signer=video.signer) }}" aria-label="Label frames of {{ video.name }}">Label frames</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3">No videos to show.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
 {% endblock %}

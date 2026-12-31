@@ -1,53 +1,29 @@
-{% extends "base.html" %} {%block title %} Delete Video {% endblock %} {% block
-content %}
-<div class="container">
-  <div class="card bg-light shadow">
-    <div class="card-header bg-success text-light">
-      <strong>Delete Video</strong>
-    </div>
-    <div class="card-body">
-      <form method="POST" action="{{ url_for('videos.video_del', videoId=video.id, **filters) }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="mb-3">
-          <label for="signer" class="form-labe fw-bold">Signer</label>
-          <input
-            type="text"
-            class="form-control"
-            name="gloss"
-            value="{{ video.signer }}"
-            readonly
-          />
-        </div>
-        <div class="mb-3">
-          <label for="Title" class="form-labe fw-bold">Title</label>
-          <input
-            type="text"
-            class="form-control"
-            name="gloss"
-            value="{{ video.title.text }}"
-            readonly
-          />
-        </div>
-        <div class="mb-3">
-          <label for="video" class="form-label">Video</label>
-          <input
-            type="text"
-            class="form-control"
-            name="file"
-            value="{{ video.video_name }}"
-            readonly
-          />
-        </div>
-        <div class="mb-3">
-          <a class="btn btn-sm btn-secondary" role="button" href="{{ back_url }}">
-            Back</a
-          >
-          <button type="submit" class="btn btn-sm btn-danger">
-            Delete Video
-          </button>
-        </div>
-      </form>
-    </div>
+{% extends "base.html" %}
+
+{% block title %}Delete video{% endblock %}
+
+{% block content %}
+<div class="sheet">
+<header class="page-head">
+  <div>
+    <h1>Delete video</h1>
   </div>
+</header>
+  <form method="POST" action="{{ url_for('videos.video_del', videoId=video.id, **filters) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <dl class="facts">
+      <div><dt>Signer</dt><dd>{{ video.signer }}</dd></div>
+      <div><dt>Title</dt><dd>{{ video.title.text }}</dd></div>
+      <div><dt>Video</dt><dd>{{ video.video_name }}</dd></div>
+    </dl>
+    <input type="hidden" name="gloss" value="{{ video.signer }}">
+    <input type="hidden" name="gloss" value="{{ video.title.text }}">
+    <input type="hidden" name="file" value="{{ video.video_name }}">
+    <p class="consequence">The video record, all of its frame rows and their labels are deleted from the database. The video file and frame images are deleted only if the video file exists on this server.</p>
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="{{ back_url }}">Back</a>
+      <button type="submit" class="btn btn-danger">Delete video</button>
+    </div>
+  </form>
 </div>
-{% endblock%}
+{% endblock %}

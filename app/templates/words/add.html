@@ -1,32 +1,24 @@
 {% extends "base.html" %}
 
-{%block title %} Add Word {% endblock %} 
+{% block title %}Add word{% endblock %}
 
-{% block content%}
-<div class="container">
-  <div class="card bg-light shadow">
-    <div class="card-header bg-success text-light">
-      <strong>Add Word</strong>
-    </div>
-    <div class="card-body">
-      <form method="POST" action="/word-add">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="mb-3">
-          <label for="word" class="form-label fw-bold">word</label>
-          <input
-            type="text"
-            class="form-control"
-            name="word"
-            id="word"
-            placeholder="Enter word"
-          />
-        </div>
-        <div class="mb-3">
-          <a class="btn btn-sm btn-secondary" role="button" href="/word-list">Back</a>
-          <button type="submit" class="btn btn-sm btn-primary">Add word</button>
-        </div>
-      </form>
-    </div>
+{% block content %}
+<div class="sheet">
+<header class="page-head">
+  <div>
+    <h1>Add word</h1>
   </div>
+</header>
+  <form method="POST" action="/word-add">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label for="word" class="form-label">Word</label>
+      <input type="text" class="form-control" name="word" id="word" placeholder="Enter word">
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="/word-list">Back</a>
+      <button type="submit" class="btn btn-primary">Add word</button>
+    </div>
+  </form>
 </div>
 {% endblock %}

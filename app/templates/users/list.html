@@ -1,54 +1,44 @@
 {% extends "base.html" %}
 
-{%block title %} Users {% endblock %}
+{% block title %}Users{% endblock %}
 
 {% block content %}
-<div class="container">
-  <div class="card bg-light shadow">
-    <div class="card-header bg-success text-light">
-      <strong>Users List</strong>
-    </div>
-    <div class="card-body ">
-      <div class="table-responsive">
-      <table class="table table-sm">
-        <thead>
-          <tr class="table-primary">
-            <th width="40" class="text-center">#</th>
-            <th width="160">e-Mail</th>
-            <th>First Name</th>
-            <th>Last Name</th>
-            <th>Role</th>
-            <th>Updated At</th>
-            <th width="90" class="text-center">
-              <a class="btn btn-sm btn-primary" role="button" href="/user-add">
-              <i class="fa-solid fa-plus"></i></a>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {% set count = namespace(value=1) %}
-          {% set class = "table-default" %}
-          {% for user in users %}
-          <tr class="{{ class }}">
-            <td class="text-center">{{ count.value }}.</td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.first_name }}</td>
-            <td>{{ user.last_name }}</td>
-            <td>{{ user.role }}</td>
-            <td>{{ user.updated_at }}</td>
-            <td class="text-center">
-              <a class="btn btn-sm btn-secondary" role="button" href="/user-edit/{{ user.id }}">
-                <i class="fa-solid fa-pen"></i></a>
-              <a class="btn btn-sm btn-danger" role="button" href="/user-del/{{ user.id }}">
-                <i class="fa-solid fa-trash"></i></a>
-            </td>
-          </tr>
-          {% set count.value = count.value + 1 %}
-          {% endfor%}
-        </tbody>
-      </table>
-      </div>
-    </div>
+<header class="page-head">
+  <div>
+    <h1>Users</h1>
+    <p>{{ users|length }} account{{ '' if users|length == 1 else 's' }}</p>
   </div>
-</div>
-{% endblock%}
+  <a class="btn btn-primary" href="/user-add">Add user</a>
+</header>
+<table class="table list-table stack">
+  <thead>
+    <tr>
+      <th scope="col" class="num">#</th>
+      <th scope="col">Email</th>
+      <th scope="col">First name</th>
+      <th scope="col">Last name</th>
+      <th scope="col">Role</th>
+      <th scope="col">Updated at</th>
+      <th scope="col" class="acts">Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for account in users %}
+    <tr>
+      <td class="num">{{ loop.index }}.</td>
+      <td data-th="Email">{{ account.email }}</td>
+      <td data-th="First name">{{ account.first_name }}</td>
+      <td data-th="Last name">{{ account.last_name }}</td>
+      <td data-th="Role">{{ account.role }}</td>
+      <td data-th="Updated">{{ account.updated_at }}</td>
+      <td class="acts">
+        <a href="/user-edit/{{ account.id }}" aria-label="Edit user {{ account.email }}">Edit</a>
+        <a class="act-delete" href="/user-del/{{ account.id }}" aria-label="Delete user {{ account.email }}">Delete</a>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No accounts.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

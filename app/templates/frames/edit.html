@@ -5,25 +5,16 @@ Frames
 {% endblock %}
 
 {% block content %}
-<style>
-  #frame-form img.img-thumbnail { min-width: 80px; }
-  @media (max-width: 767px) {
-    /* keep image, label and word side by side on a phone */
-    .container .container { padding: 0; }
-    .card-body { padding: 0.5rem; }
-    #frame-form .table th, #frame-form .table td { padding-left: 2px; padding-right: 2px; }
-    #frame-form .table-responsive select { min-width: 5.5rem; padding-left: 4px; padding-right: 4px; }
-    /* inline-block keeps the width when the image file is missing */
-    #frame-form img.img-thumbnail { display: inline-block; width: 80px; overflow: hidden; }
-    #frame-form .copy-prev { display: block; margin: 0 auto; }
-  }
-</style>
-<div class="container">
-  <div class="card bg-light shadow">
-    <div class="card-header bg-success text-light">
-      <strong>Video {{ video.video_name }} Frames List</strong>
-    </div>
-    <div class="card-body ">
+{% set title = video.title %}
+<header class="page-head verse-head">
+  <div>
+    <h1>{{ title.text if title and title.text else video.video_name }}</h1>
+    {% if title and title.gloss %}
+    <ol class="units" aria-label="Sign units">{% for unit in title.gloss.split() %}<li>{{ unit }}</li>{% endfor %}</ol>
+    {% endif %}
+    <p>{{ video.video_name }} · {{ video.signer or 'no signer' }} · {{ frames|length }} frames</p>
+  </div>
+</header>
       <form method="POST" action="{{ url_for('frames.frame_edit', video_id=video.id, **filters) }}" id="frame-form" autocomplete="off">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <!-- shown by frames.js; these controls have no name, so they are never submitted -->
@@ -56,17 +47,19 @@ Frames
           </div>
           <div class="small mt-1" id="range-message" role="status"></div>
         </details>
-        <div class="table-responsive">
-        <table class="table table-sm">
+        <nav class="track" id="label-track" aria-label="Label timeline" hidden>
+          <p class="track-title">Label timeline. Select a segment to go to its first frame.</p>
+          <ol></ol>
+        </nav>
+        <div class="label-layout">
+        <table class="table table-sm frame-table">
           <thead>
-            <tr class="table-primary">
-              <th width="40" class="text-center">#</th>
-              <th width="250" class="text-center d-none d-md-table-cell">Folder Name</th>
-              <th width="250" class="text-center d-none d-md-table-cell">Image Name</th>
-              <th width="200" class="text-center d-none d-md-table-cell">Updated At</th>
-              <th class="text-center">Image</th>
-              <th width="150" class="text-center">Label</th>
-              <th width="150" class="text-center">Word</th>
+            <tr>
+              <th scope="col" class="col-num text-center">#</th>
+              <th scope="col" class="col-file d-none d-md-table-cell">File</th>
+              <th scope="col" class="col-thumb text-center">Frame</th>
+              <th scope="col">Label</th>
+              <th scope="col">Word</th>
             </tr>
           </thead>
           <tbody>
@@ -74,25 +67,23 @@ Frames
               <tr>
                 <td class="text-center">{{ loop.index }}.
                   {% if not loop.first %}
-                  <button type="button" class="btn btn-sm btn-outline-secondary copy-prev d-none" title="Copy from previous row" aria-label="Copy from previous row">&uarr;</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary copy-prev d-none" title="Copy from previous row" aria-label="Copy from previous row to frame {{ loop.index }}">&uarr;</button>
                   {% endif %}
                 </td>
-                <td class="d-none d-md-table-cell">{{ frame.folder }} </td>
-                <td class="d-none d-md-table-cell">{{ frame.image_name }} {{ frame.id }}</td>
-                <td class="text-center d-none d-md-table-cell">{{ frame.updated_at }}</td>
+                <td class="file d-none d-md-table-cell">{{ frame.image_name }}<br>ID {{ frame.id }}<br>{{ frame.updated_at }}</td>
                 <td class="text-center">
                   {% set src = url_for('frames.frames_datasets', foldername=frame.folder, filename=frame.image_name) %}
-                  <img class="img-thumbnail" width="120" loading="lazy" alt="{{ frame.image_name }}" src="{{ src }}" data-my-var="{{ src }}" />
+                  <button type="button" class="thumb" aria-label="Show frame {{ loop.index }}"><img width="96" height="96" loading="lazy" alt="{{ frame.image_name }}" src="{{ src }}" /></button>
                 </td>
                 {# each select keeps its current value in the HTML, so saving works without JS #}
                 <td>
-                  <select class="form-control" name="label_id" data-list="label" data-initial="{{ frame.label_id or '' }}">
+                  <select class="form-select" name="label_id" aria-label="Label, frame {{ loop.index }}" data-list="label" data-initial="{{ frame.label_id or '' }}">
                     <option value=""></option>
                     {% if frame.label_id %}<option value="{{ frame.label_id }}" selected>{{ label_names.get(frame.label_id, frame.label_id) }}</option>{% endif %}
                   </select>
                 </td>
                 <td>
-                  <select class="form-control" name="word_id" data-list="word" data-initial="{{ frame.word_id or '' }}">
+                  <select class="form-select" name="word_id" aria-label="Word, frame {{ loop.index }}" data-list="word" data-initial="{{ frame.word_id or '' }}">
                     <option value=""></option>
                     {% if frame.word_id %}<option value="{{ frame.word_id }}" selected>{{ word_names.get(frame.word_id, frame.word_id) }}</option>{% endif %}
                   </select>
@@ -102,8 +93,14 @@ Frames
             {% endfor %}
           </tbody>
         </table>
+        <aside class="preview" aria-label="Selected frame">
+          <img class="preview-image" id="preview-image" alt="" hidden>
+          <div class="preview-missing" id="preview-missing">Select a frame to see it here.</div>
+          <p class="preview-label" id="preview-label"></p>
+          <p class="mb-0 text-muted" id="preview-detail"></p>
+        </aside>
         </div>
-        <div class="sticky-bottom bg-light border-top py-2 d-flex flex-wrap align-items-center gap-2">
+        <div class="sticky-bottom save-bar py-2 d-flex flex-wrap align-items-center gap-2">
           <a class="btn btn-sm btn-secondary" role="button" href="{{ back_url }}">
             Back</a>
           <button type="submit" class="btn btn-sm btn-primary">Save</button>
@@ -111,9 +108,6 @@ Frames
           <span class="small text-danger d-none" id="unsaved">Unsaved changes</span>
         </div>
       </form>
-    </div>
-  </div>
-</div>
 
 <script type="application/json" id="frame-options">
   {
@@ -123,26 +117,24 @@ Frames
 </script>
 
 <!-- The Modal -->
-<div class="modal" id="myModal">
+<div class="modal" id="myModal" tabindex="-1" aria-labelledby="frame-dialog-title">
   <div class="modal-dialog">
     <div class="modal-content">
 
       <!-- Modal Header -->
       <div class="modal-header">
-        <h4 class="modal-title">Frame</h4>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <h4 class="modal-title" id="frame-dialog-title">Frame</h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
 
       <!-- Modal body -->
       <div class="modal-body text-center">
-        <div class="embed-responsive embed-responsive-16by9">
-          <img id="frame" alt="Frame" width="320" />
-        </div>
+        <img id="frame" alt="Frame" width="480" />
       </div>
 
       <!-- Modal footer -->
       <div class="modal-footer">
-        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
       </div>
 
     </div>

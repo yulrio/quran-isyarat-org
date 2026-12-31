@@ -1,82 +1,37 @@
-{% extends "base.html" %} {%block title %} Delete Title {% endblock %} {% block
-content %}
-<div class="container">
-  <div class="card bg-light shadow">
-    <div class="card-header bg-success text-light">
-      <strong>Delete Title</strong>
-    </div>
-    <div class="card-body">
-      {% if used %}
-      <div class="alert alert-warning">Used by {{ used }} video(s), so it cannot be deleted.</div>
-      {% endif %}
-      <form method="POST" action="/title-del/{{ data.id }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="mb-3">
-          <label for="gloss" class="form-label fw-bold">Gloss</label>
-          <input
-            type="text"
-            class="form-control"
-            name="gloss"
-            id="gloss"
-            value="{{ data.gloss }}"
-            readonly
-          />
-        </div>
-        <div class="mb-3">
-          <label for="word" class="form-label fw-bold">Word</label>
-          <input
-            type="text"
-            class="form-control"
-            name="word"
-            id="word"
-            value="{{ data.word }}"
-            readonly
-          />
-        </div>
-        <div class="mb-3">
-          <label for="text" class="form-label fw-bold">Text</label>
-          <input
-            type="text"
-            class="form-control"
-            name="text"
-            id="text"
-            value="{{ data.text }}"
-            readonly
-          />
-        </div>
-        <div class="mb-3">
-          <label for="created_at" class="form-label fw-bold">Created at</label>
-          <input
-            type="text"
-            class="form-control"
-            name="created_at"
-            id="created_at"
-            value="{{ data.created_at }}"
-            readonly
-          />
-        </div>
-        <div class="mb-3">
-          <label for="updated_at" class="form-label fw-bold">Updated at</label>
-          <input
-            type="text"
-            class="form-control"
-            name="updated_at"
-            id="updated_at"
-            value="{{ data.updated_at }}"
-            readonly
-          />
-        </div>
-        <div class="mb-3">
-          <input type="hidden" name="id" value="{{ data.id }}" />
-          <a class="btn btn-sm btn-secondary" role="button" href="/title-list"
-            >Back</a
-          >
-          <button type="submit" class="btn btn-sm btn-danger" {{ "disabled" if used }}>
-            Delete title
-          </button>
-        </div>
-      </form>
-    </div>
+{% extends "base.html" %}
+
+{% block title %}Delete title{% endblock %}
+
+{% block content %}
+<div class="sheet">
+<header class="page-head">
+  <div>
+    <h1>Delete title</h1>
   </div>
+</header>
+  {% if used %}
+  <div class="alert alert-warning">Used by {{ used }} video(s), so it cannot be deleted.</div>
+  {% endif %}
+  <form method="POST" action="/title-del/{{ data.id }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <dl class="facts">
+      <div><dt>Gloss</dt><dd>{{ data.gloss }}</dd></div>
+      <div><dt>Word</dt><dd>{{ data.word }}</dd></div>
+      <div><dt>Text</dt><dd>{{ data.text }}</dd></div>
+      <div><dt>Created at</dt><dd>{{ data.created_at }}</dd></div>
+      <div><dt>Updated at</dt><dd>{{ data.updated_at }}</dd></div>
+    </dl>
+    <input type="hidden" name="gloss" value="{{ data.gloss }}">
+    <input type="hidden" name="word" value="{{ data.word }}">
+    <input type="hidden" name="text" value="{{ data.text }}">
+    <input type="hidden" name="created_at" value="{{ data.created_at }}">
+    <input type="hidden" name="updated_at" value="{{ data.updated_at }}">
+    <p class="consequence">{% if used %}Move those videos to another title first.{% else %}The title is removed permanently. No video uses it.{% endif %}</p>
+    <div class="form-actions">
+      <input type="hidden" name="id" value="{{ data.id }}">
+      <a class="btn btn-secondary" href="/title-list">Back</a>
+      <button type="submit" class="btn btn-danger" {{ "disabled" if used }}>Delete title</button>
+    </div>
+  </form>
 </div>
-{% endblock%}
+{% endblock %}

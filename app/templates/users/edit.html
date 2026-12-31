@@ -1,51 +1,48 @@
 {% extends "base.html" %}
 
-{%block title %} Edit User {% endblock %}
+{% block title %}Edit user{% endblock %}
 
 {% block content %}
-<div class="container">
-  <div class="card bg-light shadow">
-    <div class="card-header bg-success text-light">
-      <strong>Update User</strong>
-    </div>
-    <div class="card-body ">
-      <form method="POST" action="/user-edit/{{ data.id }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="mb-3">
-          <label for="email" class="form-label">Email address</label>
-          <input type="email" class="form-control" name="email" id="email" value="{{ data.email }}" readonly>
-        </div>
-        <div class=" mb-3">
-          <label for="first_name" class="form-label">First Name</label>
-          <input type="text" class="form-control" name="first_name" id="first_name" value="{{ data.first_name }}">
-        </div>
-        <div class="mb-3">
-          <label for="last_name" class="form-label">Last Name</label>
-          <input type="text" class="form-control" name="last_name" id="last_name" value="{{ data.last_name }}">
-        </div>
-        <div class="mb-3">
-          <label for="role" class="form-label">Role</label>
-          <select class="form-control" name="role">
-            <option value="admin" {{ "selected" if data.role=="admin" }}>Admin</option>
-            <option value="user" {{ "selected" if data.role=="user" }}>User</option>
-          </select>
-        </div>
-        <div class="mb-3">
-          <label for="password1" class="form-label">Password</label>
-          <input type="password" class="form-control" name="password1" id="password1" placeholder="Enter Password" value="">
-        </div>
-        <div class="mb-3">
-          <label for="password2" class="form-label">Password (Confirm)</label>
-          <input type="password" class="form-control" name="password2" id="password2" placeholder="Confirm Password" value="">
-        </div>
-        <div class="mb-3">
-          <a class="btn btn-sm btn-secondary" role="button" href="/user-list">
-            Back</a>
-          <input type="hidden" class="form-control" name="userId" id="userId" value="{{ data.id }}">
-          <button type="submit" class="btn btn-sm btn-primary">Update User</button>
-        </div>
-      </form>
-    </div>
+<div class="sheet">
+<header class="page-head">
+  <div>
+    <h1>Edit user</h1>
   </div>
+</header>
+  <form method="POST" action="/user-edit/{{ data.id }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label for="email" class="form-label">Email address</label>
+      <input type="email" class="form-control" name="email" id="email" value="{{ data.email }}" readonly>
+    </div>
+    <div class="mb-3">
+      <label for="first_name" class="form-label">First name</label>
+      <input type="text" class="form-control" name="first_name" id="first_name" value="{{ data.first_name }}">
+    </div>
+    <div class="mb-3">
+      <label for="last_name" class="form-label">Last name</label>
+      <input type="text" class="form-control" name="last_name" id="last_name" value="{{ data.last_name }}">
+    </div>
+    <div class="mb-3">
+      <label for="role" class="form-label">Role</label>
+      <select class="form-select" name="role" id="role">
+        <option value="admin" {{ "selected" if data.role=="admin" }}>Admin</option>
+        <option value="user" {{ "selected" if data.role=="user" }}>User</option>
+      </select>
+    </div>
+    <div class="mb-3">
+      <label for="password1" class="form-label">New password (leave blank to keep)</label>
+      <input type="password" class="form-control" name="password1" id="password1" value="" placeholder="New password (leave blank to keep)" autocomplete="new-password">
+    </div>
+    <div class="mb-3">
+      <label for="password2" class="form-label">Confirm new password</label>
+      <input type="password" class="form-control" name="password2" id="password2" value="" placeholder="Confirm new password" autocomplete="new-password">
+    </div>
+    <div class="form-actions">
+      <input type="hidden" name="userId" id="userId" value="{{ data.id }}">
+      <a class="btn btn-secondary" href="/user-list">Back</a>
+      <button type="submit" class="btn btn-primary">Save user</button>
+    </div>
+  </form>
 </div>
-{% endblock%}
+{% endblock %}
