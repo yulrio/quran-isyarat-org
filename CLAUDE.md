@@ -59,7 +59,7 @@ Path proyek mengandung spasi: selalu beri tanda kutip, dan panggil `venv/bin/pyt
 - `lowercase.py` mengganti nama file di `app/datasets/videos` secara massal.
 - Hapus video (`/video-del/<id>`) selalu menghapus data video dan frame di database. File video dan folder frame hanya terhapus bila file videonya ada di disk, jadi di laptop ini (tanpa file video) datanya hilang tetapi folder frame tertinggal.
 - `/signup` ditutup; akun dibuat admin lewat `/user-add`. Rute tambah/ubah/hapus video, frame, label, kata, judul, dan user memakai `admin_required` (`app/decorators.py`).
-- Label, kata, dan judul yang masih dipakai tidak boleh dihapus: foreign key database masih `ON DELETE CASCADE`, jadi pengaman ini hanya ada di aplikasi.
+- Label, kata, dan judul yang masih dipakai tidak boleh dihapus: aplikasi menolaknya, dan database juga (`ON DELETE RESTRICT`, lewat `migrations/001_fk_restrict.sql`). Server dan database hasil impor `database.sql` lama perlu menjalankan migrasi itu sekali.
 - Belum ada tes otomatis. Uji perubahan lewat Flask test client atau browser, hindari rute yang menulis/menghapus data.
 
 ## Kondisi data di laptop (31 Des 2026)
