@@ -1,5 +1,6 @@
 from app import db,timezone
-from app.models import Word
+from app.models import Word, Frame
+from app.decorators import admin_required
 from datetime import datetime, timedelta
 from flask_login import login_required, current_user
 from flask import Blueprint,render_template, request, flash, jsonify, redirect, url_for
@@ -8,28 +9,22 @@ from flask import Blueprint,render_template, request, flash, jsonify, redirect, 
 words = Blueprint('words', __name__)
 
 @words.route('/word-add', methods=['GET', 'POST'])
-@login_required
+@admin_required
 def word_add():
-  id = request.form.get('id')
-  word = request.form.get('word')
-  created_at = request.form.get('created_at')
-  updated_at = request.form.get('updated_at')
   if request.method == 'POST':
+    word = request.form.get('word', '').strip()
     if len(word) < 1:
       flash('word is too short', category='error')
       return render_template('words/add.html', user=current_user)
-    else:
-      flash('word added!', category='success')
-      new_word = Word()
-      # new_word.id=id
-      new_word.word=word
-      new_word.created_at=datetime.now().replace(microsecond=0)
-      new_word.updated_at=datetime.now().replace(microsecond=0)
-      db.session.add(new_word)
-      db.session.commit()
+    new_word = Word()
+    new_word.word=word
+    new_word.created_at=datetime.now().replace(microsecond=0)
+    new_word.updated_at=datetime.now().replace(microsecond=0)
+    db.session.add(new_word)
+    db.session.commit()
+    flash('word added!', category='success')
     return redirect(url_for('words.words_list'))
-  else:
-    return render_template('words/add.html', user=current_user)
+  return render_template('words/add.html', user=current_user)
 
 @words.route('/word-list', methods=['GET'])
 @login_required
@@ -38,36 +33,34 @@ def words_list():
   words = Word.query.order_by(Word.word.asc()).all()
   return render_template('words/list.html', words=words ,user=user)
 
-@words.route('/word-edit/<wordId>', methods=['GET','POST'])
-@login_required
+@words.route('/word-edit/<int:wordId>', methods=['GET','POST'])
+@admin_required
 def word_edit(wordId):
-  if request.method == 'GET':
-    data = Word.query.get(wordId)
-    return render_template('words/edit.html', data=data, user=current_user)
-  else:
-    data = Word.query.get(wordId)
-    id = request.form.get('id')
-    word = request.form.get('word')
-    created_at = request.form.get('created_at')
-    updated_at = request.form.get('updated_at')
-    data.id =  id
-    data.word =  word
-    # data.created_at =  created_at
-    data.updated_at =  datetime.now().replace(microsecond=0)
-    db.session.commit()
-    flash('Word updated!.', category='success')
-    return redirect(url_for('words.words_list'))
-
-@words.route('/word-del/<wordId>', methods=['GET','POST'])
-@login_required
-def word_del(wordId):
-  word = Word.query.get(wordId)
-  if word: 
-    if request.method == 'GET':
-      word = Word.query.get(wordId)
-      return render_template('words/del.html', data=word, user=current_user)
-    elif  request.method == 'POST':
-      db.session.delete(word)
+  data = Word.query.get_or_404(wordId)
+  if request.method == 'POST':
+    word = request.form.get('word', '').strip()
+    if len(word) < 1:
+      flash('word is too short', category='error')
+    else:
+      data.word =  word
+      data.updated_at =  datetime.now().replace(microsecond=0)
       db.session.commit()
-      flash('Word deleted!', category='success')
+      flash('Word updated!.', category='success')
+      return redirect(url_for('words.words_list'))
+  return render_template('words/edit.html', data=data, user=current_user)
+
+@words.route('/word-del/<int:wordId>', methods=['GET','POST'])
+@admin_required
+def word_del(wordId):
+  word = Word.query.get_or_404(wordId)
+  # the foreign key is ON DELETE CASCADE, so a word in use must not be deleted
+  used = Frame.query.filter_by(word_id=word.id).count()
+  if request.method == 'GET':
+    return render_template('words/del.html', data=word, used=used, user=current_user)
+  if used:
+    flash(f'Word cannot be deleted: it is used by {used} frame(s).', category='error')
+  else:
+    db.session.delete(word)
+    db.session.commit()
+    flash('Word deleted!', category='success')
   return redirect(url_for('words.words_list'))

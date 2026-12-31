@@ -1,6 +1,5 @@
-from app import db
 from app.models import User
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import check_password_hash
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from flask_login import login_user, login_required, logout_user, current_user
 
@@ -31,35 +30,8 @@ def logout():
   logout_user()
   return redirect(url_for('auth.login'))
 
+# public signup is closed: accounts are created by an admin via /user-add
 @auth.route('/signup', methods=['GET', 'POST'])
 def signup():
-  if request.method == 'POST':
-    email = request.form.get('email')
-    first_name = request.form.get('first_name')
-    last_name = request.form.get('last_name')
-    password1 = request.form.get('password1')
-    password2 = request.form.get('password2')
-    user = User.query.filter_by(email=email).first()
-
-    if user:
-      flash('Email already exists.', category='error')
-    elif len(email) < 4:
-      flash('Email must be greater than 4 characters.', category='error')
-    elif len(first_name) < 2:
-      flash('First name must be greater than 2 characters.', category='error')
-    elif len(last_name) < 2:
-      flash('Last name must be greater than 2 characters.', category='error')
-    elif password1 != password2:
-      flash('Passwords don\'t match.', category='error')
-    elif len(password1) < 7 :
-      flash('Passwords must be greater than 7 characters.', category='error')
-    else:
-      #add user to database
-      new_user = User(email=email, first_name=first_name, last_name=last_name, password=generate_password_hash(password1))
-      db.session.add(new_user)
-      db.session.commit()
-      login_user(new_user, remember=True)
-      flash('Account created!', category='success')
-      return redirect(url_for('views.home', user=current_user))
-  return render_template("signup.html", user=current_user)
-
+  flash('Sign up is closed. Please ask an admin for an account.', category='error')
+  return redirect(url_for('auth.login'))

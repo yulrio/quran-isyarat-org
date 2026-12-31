@@ -1,13 +1,11 @@
 {% extends "base.html" %}
 
-{%block title %}
-Update User
-{% endblock %}
+{%block title %} Delete User {% endblock %}
 {% block content %}
 <div class="container">
   <div class="card bg-light shadow">
     <div class="card-header bg-success text-light">
-      <strong>Update User</strong>
+      <strong>Delete User</strong>
     </div>
     <div class="card-body ">
       <form method="POST" action="/user-del/{{ data.id }}">
@@ -31,7 +29,7 @@ Update User
           <a class="btn btn-sm btn-secondary" role="button" href="/user-list">
             Back</a>
           <input type="hidden" class="form-control" name="userId" id="userId" value="{{ data.id }}">
-          <button type="submit" class="btn btn-sm btn-primary">Delete User</button>
+          <button type="submit" class="btn btn-sm btn-danger">Delete User</button>
         </div>
       </form>
     </div>

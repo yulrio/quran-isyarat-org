@@ -22,6 +22,12 @@ venv/bin/python -m pip install -r requirements.txt
 
 Path proyek mengandung spasi: selalu beri tanda kutip, dan panggil `venv/bin/python -m ...` alih-alih skrip di `venv/bin`.
 
+## Aturan kerja
+
+- **Selalu buat branch baru sebelum perbaikan atau fitur**, sebelum file apa pun diubah. Jangan bekerja langsung di `main`: `git switch main && git switch -c fitur/<nama-singkat>` (atau `perbaikan/<nama-singkat>`).
+- Merge ke `main` dan push hanya bila diminta.
+- Jangan commit dataset (`app/datasets/`) atau `app/.env`.
+
 ## Database
 
 - MySQL 8 lokal di port 3306, database `db_isyarah`, akun aplikasi ada di `app/.env` (contoh: `app/example.env`). Jangan commit atau tampilkan isi `.env`.
@@ -46,7 +52,8 @@ Path proyek mengandung spasi: selalu beri tanda kutip, dan panggil `venv/bin/pyt
 - `migrate.py` menulis ke SQLite (`instance/database.sqlite`), bukan ke database aplikasi.
 - `lowercase.py` mengganti nama file di `app/datasets/videos` secara massal.
 - Hapus video (`/video-del/<id>`) selalu menghapus data video dan frame di database. File video dan folder frame hanya terhapus bila file videonya ada di disk, jadi di laptop ini (tanpa file video) datanya hilang tetapi folder frame tertinggal.
-- `/signup` terbuka untuk siapa saja, dan setelah membuat akun mengarah ke `views.home` yang tidak ada (error).
+- `/signup` ditutup; akun dibuat admin lewat `/user-add`. Rute tambah/ubah/hapus video, frame, label, kata, judul, dan user memakai `admin_required` (`app/decorators.py`).
+- Label, kata, dan judul yang masih dipakai tidak boleh dihapus: foreign key database masih `ON DELETE CASCADE`, jadi pengaman ini hanya ada di aplikasi.
 - Belum ada tes otomatis. Uji perubahan lewat Flask test client atau browser, hindari rute yang menulis/menghapus data.
 
 ## Kondisi data di laptop (31 Des 2026)

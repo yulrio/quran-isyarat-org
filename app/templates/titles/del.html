@@ -1,11 +1,14 @@
-{% extends "base.html" %} {%block title %} Frames {% endblock %} {% block
+{% extends "base.html" %} {%block title %} Delete Title {% endblock %} {% block
 content %}
 <div class="container">
   <div class="card bg-light shadow">
     <div class="card-header bg-success text-light">
-      <strong>Title Data</strong>
+      <strong>Delete Title</strong>
     </div>
     <div class="card-body">
+      {% if used %}
+      <div class="alert alert-warning">Used by {{ used }} video(s), so it cannot be deleted.</div>
+      {% endif %}
       <form method="POST" action="/title-del/{{ data.id }}">
         <div class="mb-3">
           <label for="gloss" class="form-label fw-bold">Gloss</label>
@@ -67,7 +70,7 @@ content %}
           <a class="btn btn-sm btn-secondary" role="button" href="/title-list"
             >Back</a
           >
-          <button type="submit" class="btn btn-sm btn-primary">
+          <button type="submit" class="btn btn-sm btn-danger" {{ "disabled" if used }}>
             Delete title
           </button>
         </div>

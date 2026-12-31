@@ -1,4 +1,4 @@
-{% extends "base.html" %} {%block title %} Home {% endblock %} {% block content
+{% extends "base.html" %} {%block title %} Labels {% endblock %} {% block content
 %}
 <div class="container">
   <div class="card bg-light shadow">
@@ -6,6 +6,7 @@
       <strong>Labels List</strong>
     </div>
     <div class="card-body">
+      <div class="table-responsive">
       <table class="table table-sm table-striped">
         <thead>
           <tr class="table-primary">
@@ -13,11 +14,13 @@
             <th class="text-center">Label</th>
             <th class="text-center">Created At</th>
             <th class="text-center">Updated At</th>
+{% if user.role == "admin" %}
             <th width="90" class="text-center">
               <a class="btn btn-sm btn-primary" role="button" href="/label-add">
                 <i class="fa-solid fa-plus"></i
               ></a>
             </th>
+{% endif %}
           </tr>
         </thead>
         <tbody>
@@ -27,6 +30,7 @@
             <td class="text-center">{{ label.label }}</td>
             <td class="text-center">{{ label.created_at }}</td>
             <td class="text-center">{{ label.updated_at }}</td>
+{% if user.role == "admin" %}
             <td class="text-center">
               <a
                 class="btn btn-sm btn-secondary"
@@ -43,10 +47,12 @@
                 <i class="fa-solid fa-trash"></i
               ></a>
             </td>
+{% endif %}
           </tr>
           {% set count.value = count.value + 1 %} {% endfor%}
         </tbody>
       </table>
+      </div>
     </div>
   </div>
 </div>

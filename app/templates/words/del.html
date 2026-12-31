@@ -1,14 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %} Words {% endblock %} 
+{%block title %} Delete Word {% endblock %} 
 
 {% block content%}
 <div class="container">
   <div class="card bg-light shadow">
     <div class="card-header bg-success text-light">
-      <strong>Users List</strong>
+      <strong>Delete Word</strong>
     </div>
     <div class="card-body ">
+      {% if used %}
+      <div class="alert alert-warning">Used by {{ used }} frame(s), so it cannot be deleted.</div>
+      {% endif %}
       <form method="POST" action="/word-del/{{ data.id }}">
         <div class="mb-3">
           <label for="id" class="form-label fw-bold">id</label>
@@ -57,7 +60,7 @@
         <div class="mb-3">
           <input type="hidden" name="id" value="{{ data.id }}" />
           <a class="btn btn-sm btn-secondary" role="button" href="/word-list">Back</a>
-          <button type="submit" class="btn btn-sm btn-primary">Delete word</button>
+          <button type="submit" class="btn btn-sm btn-danger" {{ "disabled" if used }}>Delete word</button>
         </div>
       </form>
     </div>

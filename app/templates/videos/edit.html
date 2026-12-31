@@ -1,14 +1,12 @@
 {% extends "base.html" %}
 
-{%block title %}
-Upload Video
-{% endblock %}
+{%block title %} Edit Video {% endblock %}
 
 {% block content %}
 <div class="container">
   <div class="card bg-light shadow">
     <div class="card-header bg-success text-light">
-      <strong>Add Video</strong>
+      <strong>Edit Video</strong>
     </div>
     <div class="card-body">
       <form method="POST" action="/video-edit/{{ video.id }}" enctype="multipart/form-data">

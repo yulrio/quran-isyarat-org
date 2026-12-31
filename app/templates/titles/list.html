@@ -1,4 +1,4 @@
-{% extends "base.html" %} {%block title %} Frames {% endblock %} {% block
+{% extends "base.html" %} {%block title %} Titles {% endblock %} {% block
 content %}
 <div class="container">
   <div class="card bg-light shadow">
@@ -6,6 +6,7 @@ content %}
       <strong>Title List</strong>
     </div>
     <div class="card-body">
+      <div class="table-responsive">
       <table class="table table-sm table-striped">
         <thead>
           <tr class="table-primary">
@@ -15,11 +16,13 @@ content %}
             <th class="text-center">Text</th>
             <!-- <th class="text-center">Created at</th> -->
             <th class="text-center">Updated at</th>
+{% if user.role == "admin" %}
             <th width="90" class="text-center">
               <a class="btn btn-sm btn-primary" role="button" href="/title-add">
                 <i class="fa-solid fa-plus"></i
               ></a>
             </th>
+{% endif %}
           </tr>
         </thead>
         <tbody>
@@ -31,6 +34,7 @@ content %}
             <td>{{ title.text }}</td>
             <!-- <td>{{ title.created_at }}</td> -->
             <td>{{ title.updated_at }}</td>
+{% if user.role == "admin" %}
             <td class="text-center">
               <a
                 class="btn btn-sm btn-secondary"
@@ -47,10 +51,12 @@ content %}
                 <i class="fa-solid fa-trash"></i
               ></a>
             </td>
+{% endif %}
           </tr>
           {% set count.value = count.value + 1 %} {% endfor%}
         </tbody>
       </table>
+      </div>
     </div>
   </div>
 </div>

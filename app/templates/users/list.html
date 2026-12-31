@@ -1,8 +1,6 @@
 {% extends "base.html" %}
 
-{%block title %}
-Home
-{% endblock %}
+{%block title %} Users {% endblock %}
 
 {% block content %}
 <div class="container">
@@ -11,6 +9,7 @@ Home
       <strong>Users List</strong>
     </div>
     <div class="card-body ">
+      <div class="table-responsive">
       <table class="table table-sm">
         <thead>
           <tr class="table-primary">
@@ -48,6 +47,7 @@ Home
           {% endfor%}
         </tbody>
       </table>
+      </div>
     </div>
   </div>
 </div>

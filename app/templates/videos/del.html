@@ -1,9 +1,9 @@
-{% extends "base.html" %} {%block title %} Upload Video {% endblock %} {% block
+{% extends "base.html" %} {%block title %} Delete Video {% endblock %} {% block
 content %}
 <div class="container">
   <div class="card bg-light shadow">
     <div class="card-header bg-success text-light">
-      <strong>Add Video</strong>
+      <strong>Delete Video</strong>
     </div>
     <div class="card-body">
       <form method="POST" action="/video-del/{{ video.id }}">
@@ -41,7 +41,7 @@ content %}
           <a class="btn btn-sm btn-secondary" role="button" href="/video-list">
             Back</a
           >
-          <button type="submit" class="btn btn-sm btn-primary">
+          <button type="submit" class="btn btn-sm btn-danger">
             Delete Video
           </button>
         </div>

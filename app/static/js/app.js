@@ -8,9 +8,9 @@ function deleteNote(noteId){
 }
 
 $(document).ready(function () {
-  // show the alert
+  // close success alerts only, errors stay until dismissed
   setTimeout(function () {
-    $(".alert").alert("close");
+    $(".alert-success").alert("close");
   }, 2000);
 
   // show the modal
@@ -23,7 +23,7 @@ $(document).ready(function () {
 
     var myTitle = $(this).data("my-title");
     myTitle = myTitle + " (" + myVar + ")";
-    $("#modal-title").html(myTitle);
+    $("#modal-title").text(myTitle);
     myModal.show();
 
   });

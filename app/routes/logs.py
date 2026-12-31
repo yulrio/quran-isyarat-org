@@ -2,7 +2,7 @@ from app import db
 from app.models import Log
 from datetime import datetime
 from flask_login import login_required, current_user
-from flask import Blueprint,render_template, request, flash, jsonify, redirect, url_for
+from flask import Blueprint,render_template, request, flash, jsonify, redirect, url_for, abort
 
 # create Blueprint
 logs = Blueprint('logs', __name__)
@@ -11,7 +11,7 @@ logs = Blueprint('logs', __name__)
 @login_required
 def log_add():
   log_type = request.form.get('log_type')
-  data = request.form.get('data')
+  data = request.form.get('data', '')
   if request.method == 'POST':
     if len(data) < 1:
       # send flash message
@@ -40,41 +40,43 @@ def logs_list():
   logs = Log.query.filter_by(user_id=user.id).order_by(Log.updated_at.desc()).all()
   return render_template('logs/list.html', logs=logs ,user=user)
 
-@logs.route('/log-edit/<logId>', methods=['GET','POST'])
+# only the owner of a log (or an admin) may view, edit or delete it
+def get_own_log(logId):
+  log = Log.query.get_or_404(logId)
+  if log.user_id != current_user.id and current_user.role != 'admin':
+    abort(403)
+  return log
+
+@logs.route('/log-edit/<int:logId>', methods=['GET','POST'])
 @login_required
 def log_edit(logId):
-  if request.method == 'GET':
-    data = Log.query.get(logId)
-    return render_template('logs/edit.html', data=data, user=current_user)
-  else:
+  log = get_own_log(logId)
+  if request.method == 'POST':
     # edit data in database
-    logId = request.form.get('id')
-    log = Log.query.get(logId)
-    log_type = request.form.get('log_type')
-    data = request.form.get('data')
-    log.log_type =  log_type
-    log.data = data
-    log.updated_at = datetime.now().replace(microsecond=0)
-    db.session.commit()
-    # send flash message
-    flash('Log updated!.', category='success')
-    return redirect(url_for('logs.logs_list'))
+    data = request.form.get('data', '')
+    if len(data) < 1:
+      flash('Log is too short', category='error')
+    else:
+      log.log_type = request.form.get('log_type')
+      log.data = data
+      log.updated_at = datetime.now().replace(microsecond=0)
+      db.session.commit()
+      # send flash message
+      flash('Log updated!.', category='success')
+      return redirect(url_for('logs.logs_list'))
+  return render_template('logs/edit.html', data=log, user=current_user)
 
-@logs.route('/log-del/<logId>', methods=['GET','POST'])
+@logs.route('/log-del/<int:logId>', methods=['GET','POST'])
 @login_required
 def log_del(logId):
-  log = Log.query.get(logId)
-  if log: 
-    if request.method == 'GET':
-      log = Log.query.get(logId)
-      return render_template('logs/del.html', log=log, user=current_user)
-    elif  request.method == 'POST':
-      if log.user_id == current_user.id:
-        # delete data from database
-        db.session.delete(log)
-        db.session.commit()
-        # send flash message
-        flash('Log deleted!', category='success')
+  log = get_own_log(logId)
+  if request.method == 'GET':
+    return render_template('logs/del.html', log=log, user=current_user)
+  # delete data from database
+  db.session.delete(log)
+  db.session.commit()
+  # send flash message
+  flash('Log deleted!', category='success')
   return redirect(url_for('logs.logs_list'))
 
 
