@@ -40,12 +40,18 @@ Path proyek mengandung spasi: selalu beri tanda kutip, dan panggil `venv/bin/pyt
 - `app/__init__.py`: konfigurasi dan registrasi blueprint (semua `url_prefix='/'`).
 - `app/models.py`: `User`, `Log`, `Video`, `Frame`, `Label`, `Word`, `Title`.
 - `app/routes/`: satu file per blueprint.
+- `app/sanitize.py`: sanitiser HTML (allowlist) untuk tampilan log.
 - `app/templates/`, `app/static/`: tampilan.
 - `app/datasets/videos/` dan `app/datasets/frames/<nama_video>/`: data, tidak dilacak Git.
 - `forms.py`: form WTForms untuk tambah pengguna.
 
 ## Hal yang perlu diperhatikan
 
+- Aplikasi menolak jalan bila `SECRET_KEY` kosong atau masih nilai contoh lama. Buat dengan `python -c "import secrets;print(secrets.token_hex(32))"` lalu isi di `app/.env` (termasuk di server). `migrate.py` tidak terpengaruh karena tidak memanggil `create_app()`.
+- `/progress` (wajib login): persentase frame berlabel total, per signer, dan per video; `?show=unfinished` untuk yang belum selesai. Tautan ke `/frame-edit` hanya untuk admin.
+- `/progress/export.csv` (admin): satu baris per frame, dikirim bertahap, UTF-8 dengan BOM; sel yang diawali `= + - @` atau tab diberi awalan `'`.
+- Data log boleh berisi HTML, tetapi tampilkan hanya lewat filter `safe_html`, jangan `|safe`.
+- Nama label dibandingkan di Python: collation database menyamakan `ma` dan `mā`, padahal keduanya label berbeda.
 - Jalankan dari folder ini; kode memakai path relatif `app/datasets/...`.
 - `python main.py` membuka `0.0.0.0:5000` dengan debug aktif. Jangan dipakai; port 5000 di laptop ini juga dipakai layanan lain.
 - `start_isyarahquran.sh` khusus server (`/var/www/...`).

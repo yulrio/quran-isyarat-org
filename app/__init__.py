@@ -19,11 +19,20 @@ db = SQLAlchemy()
 csrf = CSRFProtect()
 timezone = pytz.timezone('Asia/Jakarta')
 
+# the value shipped in the old example.env is public, so it is refused too
+OLD_EXAMPLE_SECRET_KEY = '123456789qwertyasdf'
+
 def create_app():
+  secret_key = os.getenv('SECRET_KEY', '')
+  if secret_key.strip() in ('', OLD_EXAMPLE_SECRET_KEY):
+    raise RuntimeError(
+      'SECRET_KEY is empty or still the old example value. Set a random SECRET_KEY in app/.env; '
+      'generate one with: python -c "import secrets;print(secrets.token_hex(32))"')
+
   # initialitation
   app = Flask(__name__)
   app.config['MAX_CONTENT_LENGTH'] = 100 * 1024 * 1024 
-  app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
+  app.config['SECRET_KEY'] = secret_key
   # env values are strings: only an explicit "false" turns CSRF off
   app.config['WTF_CSRF_ENABLED'] = os.getenv('WTF_CSRF_ENABLED', '').strip().lower() not in ('false', '0', 'no', 'off')
   # no expiry, so long labelling sessions can still be saved
@@ -32,6 +41,9 @@ def create_app():
   app.config['SQLALCHEMY_DATABASE_URI'] = f'mysql+mysqlconnector://{db_user}:{db_password}@{db_server}:{db_port}/{db_name}'
 
   csrf.init_app(app)
+
+  from .sanitize import safe_html
+  app.add_template_filter(safe_html)
 
   @app.errorhandler(CSRFError)
   def csrf_error(error):
@@ -56,6 +68,7 @@ def create_app():
   from .routes.labels import labels
   from .routes.words import words
   from .routes.titles import titles
+  from .routes.progress import progress
 
   # register blueprint
   app.register_blueprint(contents, url_prefix='/')
@@ -68,6 +81,7 @@ def create_app():
   app.register_blueprint(labels, url_prefix='/')
   app.register_blueprint(words, url_prefix='/')
   app.register_blueprint(titles, url_prefix='/')
+  app.register_blueprint(progress, url_prefix='/')
 
   login_manager = LoginManager()
   login_manager.login_view = 'auth.login'
