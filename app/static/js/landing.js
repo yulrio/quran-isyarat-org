@@ -37,6 +37,8 @@
   pause.addEventListener("click", function () {
     paused = !paused;
     label();
+    // react at once instead of waiting for the next tick
+    if (!paused) show((current + 1) % takes.length);
   });
   // do not switch while someone is looking closely
   var reel = strip.querySelector(".lp-reel");

@@ -24,6 +24,7 @@
 .vl-thumb { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; background: #e6dfce; overflow: hidden; cursor: pointer; }
 .vl-thumb:disabled { cursor: default; }
 .vl-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vl-missing { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ink); color: var(--paper); font-size: 0.8rem; padding: 0.2rem 0.4rem; }
 .vl-noimage { color: var(--soft); font-size: 0.9rem; }
 .vl-play { position: absolute; left: 0; bottom: 0; background: var(--rust); color: #fff; padding: 0.35rem 0.8rem; }
 .vl-thumb:not(:disabled):hover .vl-play { background: var(--ink); }

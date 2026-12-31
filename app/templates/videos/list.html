@@ -64,7 +64,7 @@
           {% else %}
           <span class="vl-noimage">No preview</span>
           {% endif %}
-          {% if take.playable %}<span class="vl-play" aria-hidden="true">&#9654;</span>{% endif %}
+          {% if take.playable %}<span class="vl-play" aria-hidden="true">&#9654;</span>{% else %}<span class="vl-missing">Video file missing</span>{% endif %}
         </button>
         <div class="vl-name">{{ video.video_name }}</div>
         <div class="vl-meta"><span>{{ video.signer or 'no signer' }}</span><span>{{ take.total }} frames</span></div>
