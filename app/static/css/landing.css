@@ -76,7 +76,6 @@
 .lp-signers button { background: transparent; color: var(--paper); border: 1px solid #6d7d76; border-radius: 3px; padding: 0.35rem 0.9rem; cursor: pointer; }
 .lp-signers button[aria-pressed="true"] { background: var(--paper); color: var(--ink); border-color: var(--paper); font-weight: 600; }
 .lp-signers button:focus-visible { outline: 3px solid #f0a070; outline-offset: 2px; }
-.lp-signers .lp-pause { margin-left: 0.75rem; }
 /* all takes share one grid cell, so the section keeps its height while they change */
 .lp-reel { display: grid; margin-top: 1.25rem; }
 .lp-take { grid-area: 1 / 1; min-width: 0; visibility: hidden; opacity: 0; transition: opacity 0.6s, visibility 0.6s; }

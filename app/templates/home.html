@@ -58,7 +58,6 @@
       {% for strip in strips %}
       <button type="button" data-index="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ strip.video.signer|capitalize }}</button>
       {% endfor %}
-      <button type="button" class="lp-pause">Pause</button>
     </div>
     {% endif %}
   </div>

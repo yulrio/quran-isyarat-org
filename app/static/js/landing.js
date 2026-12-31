@@ -5,12 +5,12 @@
 
   var takes = document.querySelectorAll(".lp-take");
   var buttons = controls.querySelectorAll("button[data-index]");
-  var pause = controls.querySelector(".lp-pause");
   var strip = controls.closest(".lp-strip");
   var current = 0;
   var held = false;
-  // people who ask for less motion start paused
-  var paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var timer;
+  // people who ask for less motion switch signers by hand only
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function show(index) {
     current = index;
@@ -22,23 +22,20 @@
     });
   }
 
-  function label() {
-    pause.textContent = paused ? "Play" : "Pause";
+  // (re)start the countdown, so a chosen signer gets its full turn
+  function rotate() {
+    clearInterval(timer);
+    if (still) return;
+    timer = setInterval(function () {
+      if (!held && !document.hidden) show((current + 1) % takes.length);
+    }, 4000);
   }
 
   buttons.forEach(function (button) {
     button.addEventListener("click", function () {
-      // a chosen signer stays on screen
-      paused = true;
-      label();
       show(Number(button.dataset.index));
+      rotate();
     });
-  });
-  pause.addEventListener("click", function () {
-    paused = !paused;
-    label();
-    // react at once instead of waiting for the next tick
-    if (!paused) show((current + 1) % takes.length);
   });
   // do not switch while someone is looking closely
   var reel = strip.querySelector(".lp-reel");
@@ -48,8 +45,5 @@
   reel.addEventListener("focusout", function () { held = false; });
 
   controls.hidden = false;
-  label();
-  setInterval(function () {
-    if (!paused && !held && !document.hidden) show((current + 1) % takes.length);
-  }, 4000);
+  rotate();
 })();
