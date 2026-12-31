@@ -26,12 +26,13 @@
         }
       }
     </style>
+    {% block head %}{% endblock %}
   </head>
 
   <body>
     {% include 'navbar.html' %}
-    <main class="py-4">
-      <div class="container">
+    <main class="{% block main_class %}py-4{% endblock %}">
+      <div class="{% block container_class %}container{% endblock %}">
         {% with messages = get_flashed_messages(with_categories=true) %} {% if
         messages %} {% for category, message in messages %} {% if category ==
         'error' %}

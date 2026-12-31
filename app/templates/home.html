@@ -1,101 +1,135 @@
-{% extends "base.html" %} {%block title %} Home {% endblock %} {% block content
-%}
-<div class="container">
-  <div class="card bg-light shadow">
-    <div class="card-header bg-success text-light">
-      <strong>Home</strong>
-    </div>
-    <div class="card-body">
-      <div class="mt-2 ps-md-5 pe-md-5">
-        Welcome to the
-        <a href="https://quran.kemenag.go.id/" target="_blank"
-          >Indonesian Al-Qur'an
-        </a>
-        Sign Language Dataset, the first digital platform dedicated to enriching
-        the learning experience of the Al-Qur'an for the deaf community in
-        Indonesia. Utilizing the official guide from the Ministry of Religious
-        Affairs of the Republic of Indonesia, we present the verses of the
-        Al-Qur'an in sign language that is accurate and easy to understand. Join
-        us in the journey to deepen the understanding of the holy book using
-        sign language.
-      </div>
-      <h2 class="mt-3">About Study Guides</h2>
-      <div class="mt-2 ps-md-5  pe-md-5">
-        <a
-          href="https://quran.kemenag.go.id/assets/files/Pedoman-Membaca-Mushaf-Al-Quran-Isyarat.pdf"
-          target="_blank"
-          >Guidelines for Reading the Al-Qur'an in Sign Language</a
-        >
-        from the Ministry of Religious Affairs of the Republic of Indonesia, we
-        are committed to ensuring that every piece of learning material we
-        present is accurate and meets the established standards. This dedication
-        stems from our understanding of the critical importance of providing the
-        deaf community with access to religious texts in a manner that is both
-        respectful and precise. The guidelines serve as a foundational framework
-        for all our content, ensuring that each verse of the Al-Qur'an
-        translated into sign language maintains the integrity and sanctity of
-        the original Arabic text.
-      </div>
-      <div class="mt-1 ps-md-5  pe-md-5">
-        The guide is readily available for download directly through our
-        website, offering you access to an authentic and trustworthy learning
-        resource. This accessibility ensures that educators, students, and
-        anyone interested in learning or teaching the Al-Qur'an in sign language
-        can easily obtain the necessary tools and information. By providing
-        these resources, we aim to foster a supportive environment that
-        encourages the exploration and understanding of the holy book, making it
-        more inclusive for all. Our mission is to bridge the gap between the
-        deaf community and the spiritual guidance offered by the Al-Qur'an,
-        enriching the spiritual lives of individuals with hearing impairments by
-        making religious learning a more inclusive and comprehensive experience.
-      </div>
-      <h2 class="mt-3">Al-Qur'an in Sign Language: Example Video</h2>
-      <div class="mt-1 ps-md-5  pe-md-5">
-        To enhance your learning experience, we are pleased to present an
-        example video of the Al-Qur'an being interpreted in sign language. This
-        video serves as a practical demonstration of how the sacred verses can
-        be communicated through sign language, ensuring accessibility and
-        understanding for the deaf community. Watch closely as we bring the
-        words of the Al-Qur'an to life, providing a meaningful connection to its
-        teachings for all viewers, regardless of hearing ability
-      </div>
-      <div class="mt-2">
-        <div class="row row-cols-1 row-cols-md-3 g-3">
-          <div class="col text-center">
-            <video width="320" height="320" controls muted>
-              <source
-                src="/videos_datasets/1_alfatihah_1_1_1.mp4"
-                type="video/mp4"
-              />
-            </video>
-            <div>Bismillāhir-raḥmānir-raḥīm</div>
-          </div>
-          <div class="col text-center">
-            <video width="320" height="320" controls muted>
-              <source
-                src="/videos_datasets/1_alfatihah_2_2_1.mp4"
-                type="video/mp4"
-              />
-            </video>
-            <div>Al-ḥamdu lillāhi rabbil-‘ālamīn</div>
-          </div>
-          <div class="col text-center">
-            <video width="320" height="320" controls muted>
-              <source
-                src="/videos_datasets/1_alfatihah_3_3_1.mp4"
-                type="video/mp4"
-              />
-            </video>
-            <div>Ar-raḥmānir-raḥīm</div>
-          </div>
-        </div>
-      </div>
-      <h2 class="mt-3">Contact</h2>
-      <div class="mt-2 ps-md-5 pe-md-5">
-        <strong>Yulrio Brianorman</strong>
-        <a href="mailto:rionorman@gmail.com">Send Email</a>
+{% extends "base.html" %}
+
+{% block title %}Qur'an Sign Language Dataset{% endblock %}
+
+{% block head %}
+<meta name="description" content="Video and frame dataset of Qur'an recitation in Indonesian sign language, for sign language recognition research." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+<link href="{{ url_for('static', filename='css/landing.css') }}" rel="stylesheet" />
+{% endblock %}
+
+{% block main_class %}p-0{% endblock %}
+{% block container_class %}lp{% endblock %}
+
+{% block content %}
+<section class="lp-hero">
+  <div class="lp-wrap lp-hero-grid">
+    <div>
+      <p class="lp-kicker">Mushaf Al-Qur'an Isyarat · research dataset</p>
+      <h1>Reciting the Qur'an<br />with the hands.</h1>
+      <p class="lp-lead">
+        Video and frame-by-frame data of Deaf signers reciting in sign language,
+        following the official guide of Indonesia's Ministry of Religious Affairs.
+        Built so that computers can learn to read it.
+      </p>
+      <div class="lp-actions">
+        <a class="lp-btn" href="{{ url_for('videos.videos_list') }}">Browse the videos</a>
+        <a class="lp-btn lp-btn-line" href="#publication">Read the paper</a>
       </div>
     </div>
+    {% if first_title %}
+    <figure class="lp-verse">
+      <figcaption>One verse, sign by sign</figcaption>
+      <p class="lp-verse-text">{{ first_title.text }}</p>
+      <ol class="lp-gloss">
+        {% for unit in first_title.gloss.split() %}<li>{{ unit }}</li>{% endfor %}
+      </ol>
+      <p class="lp-note">Al-Fātiḥah, verse 1. Each block is one unit of the sign sequence.</p>
+    </figure>
+    {% endif %}
   </div>
-</div>
-{% endblock%}
+</section>
+
+{% if strip %}
+<section class="lp-strip" aria-labelledby="strip-title">
+  <div class="lp-wrap">
+    <h2 id="strip-title">From motion to frames</h2>
+    <p>{{ strip.frames|length }} of the {{ strip.total }} frames in one recording{% if strip.video.title %}: <em>{{ strip.video.title.text }}</em>{% endif %}.</p>
+  </div>
+  <ol class="lp-film" tabindex="0" aria-label="Sample frames in order">
+    {% for number, image in strip.frames %}
+    <li>
+      <img src="{{ url_for('frames.frames_datasets', foldername=strip.folder, filename=image) }}" alt="Signer, frame {{ number }}" loading="lazy" />
+      <span>frame {{ number }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+<section class="lp-wrap lp-section" aria-label="Dataset in numbers">
+  <dl class="lp-ledger">
+    <div><dt>Videos</dt><dd>{{ "{:,}".format(stats.videos) }}</dd></div>
+    <div><dt>Frames</dt><dd>{{ "{:,}".format(stats.frames) }}</dd></div>
+    <div><dt>Signers</dt><dd>{{ stats.signers }}</dd></div>
+    <div><dt>Surahs</dt><dd class="lp-surah">Al-Fātiḥah<br />Al-Ikhlāṣ</dd></div>
+  </dl>
+</section>
+
+<section class="lp-wrap lp-section lp-two">
+  <h2>How the data is made</h2>
+  <ol class="lp-steps">
+    <li><h3>Record</h3><p>Deaf signers perform each verse, following the 2022 Qur'an sign language standard.</p></li>
+    <li><h3>Extract</h3><p>Every video is split into individual frames.</p></li>
+    <li><h3>Label</h3><p>Each frame is annotated with its sign unit and word, in Latin transliteration with diacritics.</p></li>
+  </ol>
+</section>
+
+{% if examples %}
+<section class="lp-wrap lp-section">
+  <h2>Watch a recitation</h2>
+  <div class="lp-videos">
+    {% for video in examples %}
+    <figure>
+      <video controls muted playsinline preload="metadata" src="{{ url_for('videos.videos_datasets', filename=video.video_name) }}"></video>
+      <figcaption>{{ video.title.text if video.title else video.video_name }}</figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="lp-paper" id="publication">
+  <div class="lp-wrap lp-two">
+    <div>
+      <h2>Publication</h2>
+      <p class="lp-note">Jurnal Ilmu Komputer dan Informasi<br />Vol. 19 No. 1 (2026), pp. 63–75</p>
+    </div>
+    <article>
+      <h3 lang="en">Continuous Sign Language Recognition for Quranic Recitation by Deaf People Using Deep Learning</h3>
+      <p class="lp-authors">Yulrio Brianorman, Rinaldi Munir, Nur Ulfa Maulidevi</p>
+      <p>
+        The study introduces a dataset of three Deaf signers performing Al-Fātiḥah and Al-Ikhlāṣ,
+        and treats recognition as a continuous sign language problem: a pre-trained CNN extracts
+        features, a 1D CNN with BiLSTM follows them over time, and CTC aligns them to the labels.
+      </p>
+      <dl class="lp-results">
+        <div><dt>Best test word error rate (ResNet18)</dt><dd>5.00%</dd></div>
+        <div><dt>Validation error, signers seen in training</dt><dd>8.44%</dd></div>
+        <div><dt>Validation error, a signer not seen in training</dt><dd>50.46%</dd></div>
+      </dl>
+      <p class="lp-note">Recognising new signers is still the open problem; the authors point to signer variation and limited data.</p>
+      <p class="lp-actions">
+        <a class="lp-btn" href="https://jiki.cs.ui.ac.id/index.php/jiki/article/view/1600" target="_blank" rel="noopener">Open the article</a>
+        <a class="lp-btn lp-btn-line" href="https://jiki.cs.ui.ac.id/index.php/jiki/article/view/1600/554" target="_blank" rel="noopener">PDF</a>
+        <a class="lp-doi" href="https://doi.org/10.21609/jiki.v19i1.1600" target="_blank" rel="noopener">doi:10.21609/jiki.v19i1.1600</a>
+      </p>
+    </article>
+  </div>
+</section>
+
+<footer class="lp-wrap lp-section lp-two">
+  <div>
+    <h2>Reference &amp; contact</h2>
+  </div>
+  <div>
+    <p>
+      <a href="https://quran.kemenag.go.id/assets/files/Pedoman-Membaca-Mushaf-Al-Quran-Isyarat.pdf" target="_blank" rel="noopener">Guide to reading the Mushaf Al-Qur'an Isyarat</a>,
+      Ministry of Religious Affairs of the Republic of Indonesia.
+    </p>
+    <p><strong>Yulrio Brianorman</strong> · <a href="mailto:rionorman@gmail.com">Send email</a></p>
+  </div>
+</footer>
+{% endblock %}
