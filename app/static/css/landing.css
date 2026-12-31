@@ -70,6 +70,21 @@
 .lp-results dd { margin: 0; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .lp-doi { overflow-wrap: anywhere; }
 
+.lp-strip-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; }
+.lp-signers { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.lp-signers[hidden] { display: none; }
+.lp-signers button { background: transparent; color: var(--paper); border: 1px solid #6d7d76; border-radius: 3px; padding: 0.35rem 0.9rem; cursor: pointer; }
+.lp-signers button[aria-pressed="true"] { background: var(--paper); color: var(--ink); border-color: var(--paper); font-weight: 600; }
+.lp-signers button:focus-visible { outline: 3px solid #f0a070; outline-offset: 2px; }
+.lp-signers .lp-pause { margin-left: 0.75rem; }
+/* all takes share one grid cell, so the section keeps its height while they change */
+.lp-reel { display: grid; margin-top: 1.25rem; }
+.lp-take { grid-area: 1 / 1; min-width: 0; visibility: hidden; opacity: 0; transition: opacity 0.6s, visibility 0.6s; }
+.lp-take.is-active { visibility: visible; opacity: 1; }
+.lp-who { margin: 0 auto 0.75rem; }
+.lp-reel .lp-film { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .lp-take { transition: none; } }
+
 @media (max-width: 860px) {
   .lp-hero { padding: 2.5rem 0; }
   .lp-hero-grid, .lp-two { grid-template-columns: minmax(0, 1fr); gap: 2rem; }

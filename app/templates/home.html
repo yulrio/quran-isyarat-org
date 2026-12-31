@@ -13,6 +13,10 @@
 {% block main_class %}p-0{% endblock %}
 {% block container_class %}lp{% endblock %}
 
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+{% endblock %}
+
 {% block content %}
 <section class="lp-hero">
   <div class="lp-wrap lp-hero-grid">
@@ -42,20 +46,37 @@
   </div>
 </section>
 
-{% if strip %}
+{% if strips %}
 <section class="lp-strip" aria-labelledby="strip-title">
-  <div class="lp-wrap">
-    <h2 id="strip-title">From motion to frames</h2>
-    <p>{{ strip.frames|length }} of the {{ strip.total }} frames in one recording{% if strip.video.title %}: <em>{{ strip.video.title.text }}</em>{% endif %}.</p>
+  <div class="lp-wrap lp-strip-head">
+    <div>
+      <h2 id="strip-title">From motion to frames</h2>
+      <p>{{ strips[0].frames|length }} frames from one recording of each signer.</p>
+    </div>
+    {% if strips|length > 1 %}
+    <div class="lp-signers" hidden>
+      {% for strip in strips %}
+      <button type="button" data-index="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ strip.video.signer|capitalize }}</button>
+      {% endfor %}
+      <button type="button" class="lp-pause">Pause</button>
+    </div>
+    {% endif %}
   </div>
-  <ol class="lp-film" tabindex="0" aria-label="Sample frames in order">
-    {% for number, image in strip.frames %}
-    <li>
-      <img src="{{ url_for('frames.frames_datasets', foldername=strip.folder, filename=image) }}" alt="Signer, frame {{ number }}" loading="lazy" />
-      <span>frame {{ number }}</span>
-    </li>
+  <div class="lp-reel">
+    {% for strip in strips %}
+    <div class="lp-take{{ ' is-active' if loop.first }}">
+      <p class="lp-wrap lp-who"><strong>{{ strip.video.signer|capitalize }}</strong>{% if strip.video.title %} · <em>{{ strip.video.title.text }}</em>{% endif %} · {{ strip.total }} frames in this recording</p>
+      <ol class="lp-film" tabindex="0" aria-label="Sample frames from {{ strip.video.signer }}">
+        {% for number, image in strip.frames %}
+        <li>
+          <img src="{{ url_for('frames.frames_datasets', foldername=strip.folder, filename=image) }}" alt="{{ strip.video.signer }}, frame {{ number }}" loading="lazy" />
+          <span>frame {{ number }}</span>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
     {% endfor %}
-  </ol>
+  </div>
 </section>
 {% endif %}
 
