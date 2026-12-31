@@ -17,7 +17,8 @@ FRAME_FOLDER = 'app/datasets/frames/'
 # Custom static data
 @frames.route('/frames_datasets/<foldername>/<path:filename>')
 def frames_datasets(foldername, filename):
-  return send_from_directory('datasets/frames/'+foldername+'/', filename)
+  # the folder is part of the checked path, so ".." cannot leave datasets/frames
+  return send_from_directory('datasets/frames', foldername+'/'+filename, max_age=3600)
 
 # empty select value means NULL, anything else must be an existing ID
 def to_id(value, valid_ids):

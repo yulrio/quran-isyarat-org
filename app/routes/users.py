@@ -72,6 +72,12 @@ def user_edit(userId):
             flash('Last name must be greater than 2 characters.', category='error')
         elif password1 != password2:
             flash('Passwords don\'t match.', category='error')
+        elif role not in ['user', 'admin']:
+            flash('Invalid role.', category='error')
+        elif User.query.filter(User.email == email, User.id != data.id).first():
+            flash('Email already exists.', category='error')
+        elif data.role == 'admin' and role != 'admin' and User.query.filter_by(role='admin').count() < 2:
+            flash('This is the only admin, so the role cannot be changed.', category='error')
         else:
             data.email = email
             data.first_name = first_name
