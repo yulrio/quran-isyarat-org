@@ -93,6 +93,8 @@ content %}
                 href="{{ url_for('videos.video_del', videoId=video.id, **filters) }}"
                 ><i class="fa-solid fa-trash"></i
               ></a>
+              {% endif %}
+              {% if user.is_authenticated %}
               <a
                 class="btn btn-sm btn-info"
                 role="button"

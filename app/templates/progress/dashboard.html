@@ -19,14 +19,14 @@
     {{ bar(overall) }}
     <div class="small mt-1">Videos not finished: <strong>{{ unfinished_count }}</strong> / {{ video_count }}</div>
 
-    {% if is_admin %}
     <div class="d-flex flex-wrap gap-2 mt-3">
       {% if next_video %}
       <a class="btn btn-sm btn-primary" role="button" href="{{ url_for('frames.frame_edit', video_id=next_video.id, f_signer=next_video.signer) }}">Next unfinished video</a>
       {% endif %}
+      {% if is_admin %}
       <a class="btn btn-sm btn-outline-primary" role="button" href="{{ url_for('progress.export_csv') }}">Export CSV</a>
+      {% endif %}
     </div>
-    {% endif %}
 
     {% if duplicates %}
     <div class="alert alert-warning mt-3 mb-0 text-break">
@@ -80,7 +80,7 @@
         <tr class="table-primary">
           <th width="55%">Video</th>
           <th>Labelled</th>
-          {% if is_admin %}<th width="44" class="text-center">Edit</th>{% endif %}
+          <th width="44" class="text-center">Label</th>
         </tr>
       </thead>
       <tbody>
@@ -88,14 +88,12 @@
         <tr>
           <td class="text-break">{{ video.name }}<div class="small text-muted">{{ video.signer or '(no signer)' }}</div></td>
           <td>{% if video.total %}{{ bar(video) }}{% else %}<span class="small text-muted">No frames</span>{% endif %}</td>
-          {% if is_admin %}
           <td class="text-center">
-            <a class="btn btn-sm btn-secondary" role="button" title="Edit frames" aria-label="Edit frames of {{ video.name }}" href="{{ url_for('frames.frame_edit', video_id=video.id, f_signer=video.signer) }}"><i class="fa-solid fa-pen"></i></a>
+            <a class="btn btn-sm btn-secondary" role="button" title="Label frames" aria-label="Label frames of {{ video.name }}" href="{{ url_for('frames.frame_edit', video_id=video.id, f_signer=video.signer) }}"><i class="fa-solid fa-pen"></i></a>
           </td>
-          {% endif %}
         </tr>
         {% else %}
-        <tr><td colspan="{{ 3 if is_admin else 2 }}">No videos to show.</td></tr>
+        <tr><td colspan="3">No videos to show.</td></tr>
         {% endfor %}
       </tbody>
     </table>

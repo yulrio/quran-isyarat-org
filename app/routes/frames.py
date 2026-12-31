@@ -2,11 +2,10 @@ import os
 
 from app import db
 from app.models import Frame, Label, Word, Video
-from app.decorators import admin_required
 from app.routes.videos import list_filters, list_url
 from sqlalchemy.exc import SQLAlchemyError
 from datetime import datetime
-from flask_login import current_user
+from flask_login import current_user, login_required
 from flask import Blueprint,render_template, request, flash, jsonify, redirect, url_for,send_from_directory
 
 # create Blueprint
@@ -30,7 +29,7 @@ def to_id(value, valid_ids):
   return number
 
 @frames.route('/frame-edit/<int:video_id>', methods=['GET','POST'])
-@admin_required
+@login_required
 def frame_edit(video_id):
   video = Video.query.get_or_404(video_id)
   if request.method == 'GET':
