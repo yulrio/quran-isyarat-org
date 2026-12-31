@@ -7,6 +7,8 @@
   var labelSelects = form.querySelectorAll('select[name="label_id"]');
   var wordSelects = form.querySelectorAll('select[name="word_id"]');
   var submitting = false;
+  // Bootstrap animates every scroll; on this long table that can override a jump to a row
+  document.documentElement.style.scrollBehavior = "auto";
 
   // build each option list once, then clone it into the selects
   var templates = {};
@@ -97,7 +99,7 @@
       item.style.flexGrow = run.last - run.first + 1;
       var button = document.createElement("button");
       button.type = "button";
-      if (run.value === "") button.className = "is-empty";
+      if (run.value === "") item.className = button.className = "is-empty";
       button.dataset.first = run.first;
       button.setAttribute("aria-label", describe(run));
       button.title = describe(run);
@@ -183,7 +185,8 @@
     if (button) button.classList.add("is-missing");
   }, true);
   Array.prototype.forEach.call(form.querySelectorAll(".thumb img"), function (image) {
-    if (image.complete && image.getAttribute("src") && image.naturalWidth === 0 && image.loading !== "lazy") {
+    // errors that happened before this script ran; a deferred lazy image is not "complete"
+    if (image.complete && image.getAttribute("src") && image.naturalWidth === 0) {
       image.parentNode.classList.add("is-missing");
     }
   });
@@ -203,7 +206,10 @@
     var large = document.getElementById("frame");
     large.src = image.getAttribute("src");
     large.alt = "Frame " + (current + 1);
-    bootstrap.Modal.getOrCreateInstance(document.getElementById("myModal")).show();
+    var dialog = document.getElementById("myModal");
+    // give keyboard users their place back when the dialog closes
+    dialog.addEventListener("hidden.bs.modal", function () { thumb.focus({ preventScroll: true }); }, { once: true });
+    bootstrap.Modal.getOrCreateInstance(dialog).show();
   });
 
   if (track) {
