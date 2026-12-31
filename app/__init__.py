@@ -91,4 +91,12 @@ def create_app():
   def load_user(id):
     return User.query.get(int(id))
 
+  # a changed static file gets a new URL, so browsers and the CDN do not serve the old one
+  @app.url_defaults
+  def static_version(endpoint, values):
+    if endpoint == 'static' and 'filename' in values:
+      path = os.path.join(app.static_folder, values['filename'])
+      if os.path.isfile(path):
+        values['v'] = int(os.path.getmtime(path))
+
   return app
