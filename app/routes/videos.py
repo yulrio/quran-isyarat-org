@@ -1,4 +1,5 @@
 import os
+import re
 import cv2
 import uuid
 import shutil
@@ -6,6 +7,7 @@ import shutil
 
 from app import db
 from app.models import Video, Frame, Title
+from sqlalchemy import func
 from app.decorators import admin_required
 from datetime import datetime
 from werkzeug.utils import secure_filename
@@ -203,6 +205,33 @@ def video_edit(videoId):
   flash('Video edited!', category='success')
   return redirect(list_url())
 
+# "take 2" sorts before "take 10"
+def natural_key(name):
+  return [int(part) if part.isdigit() else part for part in re.split(r'(\d+)', name)]
+
+# one section per verse, each with its recordings, without a query per video
+def group_by_verse(videos):
+  counts = {}
+  if videos:
+    rows = (db.session.query(Frame.video_id, func.count(Frame.id), func.count(Frame.label_id))
+            .filter(Frame.video_id.in_([video.id for video in videos]))
+            .group_by(Frame.video_id))
+    counts = {video_id: (total, labelled) for video_id, total, labelled in rows}
+  groups = {}
+  for video in sorted(videos, key=lambda video: natural_key(video.video_name)):
+    stem = get_file_name(video.video_name)
+    image = stem + '-000.jpg'
+    total, labelled = counts.get(video.id, (0, 0))
+    groups.setdefault(video.title_id, {'title': video.title, 'takes': []})['takes'].append({
+      'video': video,
+      'image': image if os.path.isfile(os.path.join(FRAME_FOLDER, stem, image)) else None,
+      'playable': os.path.isfile(os.path.join(VIDEO_FOLDER, video.video_name)),
+      'total': total,
+      'labelled': labelled,
+      'percent': labelled * 100 // total if total else 0,
+    })
+  return list(groups.values())
+
 @videos.route('/video-list', methods=['GET'])
 def videos_list():
   # no "signer" parameter means signer-1, an empty one means all
@@ -215,5 +244,8 @@ def videos_list():
   if title_id:
     videos = videos.filter(Video.title_id==title_id)
   filters = {'f_signer': signer, 'f_title': title_id or ''}
-  return render_template('videos/list.html', videos=videos.all(), user=current_user, titles=titles,
+  found = videos.all()
+  signers = [row[0] for row in db.session.query(Video.signer).distinct().order_by(Video.signer) if row[0]]
+  return render_template('videos/list.html', groups=group_by_verse(found), total=len(found), signers=signers,
+                         user=current_user, titles=titles,
                          title_id=title_id, signer=signer, filters=filters)

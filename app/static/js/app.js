@@ -14,7 +14,7 @@ $(document).ready(function () {
   }, 2000);
 
   // show the modal
-  $("a.btn-success").click(function () {
+  $(".js-play").click(function () {
     var myModal = new bootstrap.Modal(document.getElementById("myModal"),{ keyboard: false });
 
     var myVar = $(this).data("my-var");
@@ -26,6 +26,16 @@ $(document).ready(function () {
     $("#modal-title").text(myTitle);
     myModal.show();
 
+  });
+
+  // stop the video when its popup closes
+  $("#myModal").on("hidden.bs.modal", function () {
+    $(this).find("video").each(function () { this.pause(); });
+  });
+
+  // apply the video filters as soon as one is chosen
+  $(".js-autosubmit select").on("change", function () {
+    this.form.submit();
   });
 
   // show the modal

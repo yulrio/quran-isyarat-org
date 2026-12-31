@@ -1,115 +1,91 @@
-{% extends "base.html" %} {%block title %} Videos {% endblock %} {% block
-content %}
-<div class="container">
-  <div class="card bg-light shadow">
-    <div class="card-header bg-success text-light">
-      <strong>Searching</strong>
-    </div>
-    <div class="card-body">
-      <form action="/video-list" method="GET">
-        <div class="row">
-            <div class="col-md-5">
-              <select class="form-control" name="signer">
-                <option value="">All</option>
-                <option value="signer-1" {{ 'selected' if signer == 'signer-1' }}>Signer-1</option>
-                <option value="signer-2" {{ 'selected' if signer == 'signer-2' }}>Signer-2</option>
-                <option value="signer-3" {{ 'selected' if signer == 'signer-3' }}>Signer-3</option>
-                <option value="signer-4" {{ 'selected' if signer == 'signer-4' }}>Signer-4</option>
-                <option value="signer-5" {{ 'selected' if signer == 'signer-5' }}>Signer-5</option>
-              </select>
-            </div>
-            <div class="col-md-6">
-              <select class="form-control" name="title_id">
-                <option value="">All</option>
-                {% for title in titles %}
-                <option value="{{ title.id }}" {{ "selected" if title.id==title_id }}>{{ title.text }}</option>
-                {% endfor %}
-              </select>
-            </div>
-            <div class="col-md-1">
-              <button type="submit" class="btn btn-sm btn-primary">
-                <i class="fa-solid fa-magnifying-glass"></i>
-              </button>
-          </div>
-        </div>
-      </form>
-    </div>
-    <div class="card-header bg-success text-light">
-      <strong>Videos List</strong>
-    </div>
-    <div class="card-body">
-      <div class="table-responsive">
-      <table class="table table-sm table-striped">
-        <thead>
-          <tr class="table-primary">
-            <th width="40" class="text-center">#</th>
-            <th>File Name</th>
-            <th width="100">Signer</th>
-            <th width="250">Gloss</th>
-            <th width="250">Word</th>
-            <th width="250">Text</th>
-            <th width="150" class="text-center">
-              {% if user.is_authenticated and user.role == "admin" %}
-              <a class="btn btn-sm btn-primary" role="button" href="/video-add">
-                <i class="fa-solid fa-plus"></i
-              ></a>
-              {% else %}
-              Action
-              {% endif %}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {% set count = namespace(value=1) %} {% set class = "table-default" %}
-          {% for video in videos %} {% if video.video_type == "warning" %} {%
-          set class = "table-warning" %} {% elif video.video_type == "danger" %}
-          {% set class = "table-danger" %} {% endif %}
-          <tr class="{{ class }}">
-            <td class="text-center">{{ count.value }}.</td>
-            <td>{{ video.video_name }}</td>
-            <td>{{ video.signer }}</td>
-            <td>{{ video.title.gloss }}</td>
-            <td>{{ video.title.word }}</td>
-            <td>{{ video.title.text }}</td>
-            <td class="text-center">
-              <a
-                class="btn btn-sm btn-success"
-                role="button"
-                data-my-title="{{ video.title.text }}"
-                data-my-var="{{ video.video_name }}"
-              >
-                <i class="fa-solid fa-play"></i
-              ></a>
-              {% if user.is_authenticated and user.role == "admin" %}
-              <a
-                class="btn btn-sm btn-secondary"
-                role="button"
-                href="{{ url_for('videos.video_edit', videoId=video.id, **filters) }}"
-                ><i class="fa-solid fa-pen"></i
-              ></a>
-              <a
-                class="btn btn-sm btn-danger"
-                role="button"
-                href="{{ url_for('videos.video_del', videoId=video.id, **filters) }}"
-                ><i class="fa-solid fa-trash"></i
-              ></a>
-              {% endif %}
-              {% if user.is_authenticated %}
-              <a
-                class="btn btn-sm btn-info"
-                role="button"
-                href="{{ url_for('frames.frame_edit', video_id=video.id, **filters) }}"
-                ><i class="fa-solid fa-film"></i
-              ></a>
-              {% endif %}
-            </td>
-          </tr>
-          {% set count.value = count.value + 1 %} {% endfor%}
-        </tbody>
-      </table>
+{% extends "base.html" %}
+
+{% block title %}Videos{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet" />
+<link href="{{ url_for('static', filename='css/videos.css') }}" rel="stylesheet" />
+{% endblock %}
+
+{% block main_class %}p-0{% endblock %}
+{% block container_class %}vl{% endblock %}
+
+{% block content %}
+{% set is_admin = user.is_authenticated and user.role == "admin" %}
+<header class="vl-head">
+  <div class="vl-wrap">
+    <div class="vl-title">
+      <div>
+        <h1>Recordings</h1>
+        <p>{{ total }} video{{ '' if total == 1 else 's' }} in {{ groups|length }} verse{{ '' if groups|length == 1 else 's' }}</p>
       </div>
+      {% if is_admin %}<a class="vl-add" href="/video-add">Add video</a>{% endif %}
     </div>
+    <form action="/video-list" method="GET" class="vl-filters js-autosubmit">
+      <label>Signer
+        <select class="form-select" name="signer">
+          <option value="">All signers</option>
+          {% for name in signers %}
+          <option value="{{ name }}" {{ 'selected' if signer == name }}>{{ name|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Verse
+        <select class="form-select" name="title_id">
+          <option value="">All verses</option>
+          {% for title in titles %}
+          <option value="{{ title.id }}" {{ "selected" if title.id==title_id }}>{{ title.text }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <noscript><button type="submit">Show</button></noscript>
+    </form>
   </div>
+</header>
+
+<div class="vl-wrap vl-body">
+  {% for group in groups %}
+  <section class="vl-verse">
+    <div class="vl-verse-head">
+      <h2>{{ group.title.text if group.title else 'No verse' }}</h2>
+      {% if group.title and group.title.gloss %}
+      <ol aria-label="Sign units">{% for unit in group.title.gloss.split() %}<li>{{ unit }}</li>{% endfor %}</ol>
+      {% endif %}
+    </div>
+    <ul class="vl-takes">
+      {% for take in group.takes %}
+      {% set video = take.video %}
+      <li>
+        <button type="button" class="vl-thumb js-play" data-my-title="{{ video.title.text if video.title else '' }}"
+          data-my-var="{{ video.video_name }}" {{ 'disabled' if not take.playable }}
+          aria-label="{{ 'Play' if take.playable else 'Video file not available:' }} {{ video.video_name }}">
+          {% if take.image %}
+          <img src="{{ url_for('frames.frames_datasets', foldername=take.image[:-8], filename=take.image) }}" alt="" loading="lazy" />
+          {% else %}
+          <span class="vl-noimage">No preview</span>
+          {% endif %}
+          {% if take.playable %}<span class="vl-play" aria-hidden="true">&#9654;</span>{% endif %}
+        </button>
+        <div class="vl-name">{{ video.video_name }}</div>
+        <div class="vl-meta"><span>{{ video.signer or 'no signer' }}</span><span>{{ take.total }} frames</span></div>
+        <div class="vl-bar" role="progressbar" aria-label="Labelled frames" aria-valuenow="{{ take.percent }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ take.percent }}%"></span></div>
+        <div class="vl-meta">{{ take.labelled }} of {{ take.total }} labelled</div>
+        {% if user.is_authenticated %}
+        <div class="vl-actions">
+          <a href="{{ url_for('frames.frame_edit', video_id=video.id, **filters) }}">Label</a>
+          {% if is_admin %}
+          <a href="{{ url_for('videos.video_edit', videoId=video.id, **filters) }}">Edit</a>
+          <a class="vl-danger" href="{{ url_for('videos.video_del', videoId=video.id, **filters) }}">Delete</a>
+          {% endif %}
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% else %}
+  <p class="vl-empty">No videos match these filters. <a href="/video-list?signer=&title_id=">Show everything</a></p>
+  {% endfor %}
 </div>
 
 <!-- The Modal -->
@@ -131,7 +107,7 @@ content %}
         <div class="embed-responsive">
           <video class="embed-responsive-item" controls>
             <source id="video" src="" type="video/mp4" />
-            Browser Anda tidak mendukung tag video.
+            Your browser does not support the video tag.
           </video>
         </div>
       </div>

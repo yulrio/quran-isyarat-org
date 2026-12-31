@@ -1,0 +1,40 @@
+/* video list only: everything is scoped under .vl */
+.vl { --paper: #f4efe4; --ink: #14231f; --green: #0f4c3a; --rust: #a8420f; --rule: #cfc4ad; --soft: #4c5a54;
+  background: var(--paper); color: var(--ink); min-height: 80vh; font: 400 1rem/1.5 "Source Sans 3", system-ui, sans-serif; }
+.vl h1, .vl h2 { font-family: "Source Serif 4", Georgia, serif; font-weight: 600; margin: 0; }
+.vl > .alert { max-width: 1140px; margin: 1rem auto; }
+.vl-wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+.vl-head { background: var(--ink); color: var(--paper); padding: 2.25rem 0 1.5rem; }
+.vl-head h1 { font-size: clamp(2rem, 5vw, 3rem); }
+.vl-head p { margin: 0.25rem 0 0; color: #c9d3cd; }
+.vl-title { display: flex; justify-content: space-between; align-items: end; gap: 1rem; flex-wrap: wrap; }
+.vl .vl-add { border: 2px solid var(--paper); color: var(--paper); padding: 0.45rem 1.1rem; text-decoration: none; font-weight: 600; border-radius: 3px; }
+.vl .vl-add:hover { background: var(--paper); color: var(--ink); }
+.vl-filters { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
+.vl-filters label { flex: 1 1 220px; max-width: 420px; font-size: 0.9rem; color: #c9d3cd; }
+.vl-filters select { margin-top: 0.25rem; border-radius: 3px; }
+.vl-body { padding-top: 2rem; padding-bottom: 3rem; }
+.vl-verse { margin-bottom: 2.75rem; }
+.vl-verse-head { border-top: 4px solid var(--ink); padding-top: 0.75rem; margin-bottom: 1.25rem; }
+.vl-verse-head h2 { font-size: 1.6rem; font-style: italic; overflow-wrap: anywhere; }
+.vl-verse-head ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; padding: 0; margin: 0.6rem 0 0; }
+.vl-verse-head li { border: 1px solid var(--rule); background: #fffdf8; padding: 0.1rem 0.5rem; font-family: "Source Serif 4", Georgia, serif; }
+.vl-takes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1.5rem 1rem; }
+.vl-takes > li { min-width: 0; }
+.vl-thumb { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; background: #e6dfce; overflow: hidden; cursor: pointer; }
+.vl-thumb:disabled { cursor: default; }
+.vl-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vl-noimage { color: var(--soft); font-size: 0.9rem; }
+.vl-play { position: absolute; left: 0; bottom: 0; background: var(--rust); color: #fff; padding: 0.35rem 0.8rem; }
+.vl-thumb:not(:disabled):hover .vl-play { background: var(--ink); }
+.vl-name { font-weight: 600; margin-top: 0.5rem; overflow-wrap: anywhere; line-height: 1.3; }
+.vl-meta { display: flex; justify-content: space-between; gap: 0.5rem; color: var(--soft); font-size: 0.875rem; }
+.vl-bar { height: 4px; background: var(--rule); margin: 0.35rem 0 0.15rem; }
+.vl-bar span { display: block; height: 100%; background: var(--green); }
+.vl-actions { display: flex; gap: 1rem; margin-top: 0.4rem; border-top: 1px solid var(--rule); padding-top: 0.35rem; }
+.vl .vl-actions a { color: var(--green); font-weight: 600; text-decoration: none; }
+.vl .vl-actions a:hover { text-decoration: underline; }
+.vl .vl-actions .vl-danger { color: #a11d1d; margin-left: auto; }
+.vl a:focus-visible, .vl button:focus-visible, .vl select:focus-visible { outline: 3px solid var(--rust); outline-offset: 2px; }
+.vl-empty { padding: 3rem 0; font-size: 1.15rem; }
+@media (max-width: 480px) { .vl-takes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .vl-meta { flex-wrap: wrap; } }
