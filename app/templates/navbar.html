@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg navbar-dark nav-ink">
   <div class="container">
     <a class="navbar-brand" href="#">QURAN ISYARAT</a>
     <button
@@ -15,7 +15,7 @@
     <div class="collapse navbar-collapse" id="navbarNavDropdown">
       <ul class="navbar-nav">
         <li class="nav-item">
-          <a class="nav-link" aria-current="page" href="/home">Home</a>
+          <a class="nav-link" href="/home"{% if request.path == "/home" %} aria-current="page"{% endif %}>Home</a>
         </li>
         <li class="nav-item dropdown">
           <a
@@ -40,15 +40,15 @@
         </li>
         {% if user.is_authenticated %}
         <li class="nav-item">
-          <a class="nav-link" href="/progress">Progress</a>
+          <a class="nav-link" href="/progress"{% if request.path == "/progress" %} aria-current="page"{% endif %}>Progress</a>
         </li>
         {% endif %}
         {% if user.is_authenticated and user.role == "admin" %}
         <li class="nav-item">
-          <a class="nav-link" aria-current="page" href="/log-list">Logs</a>
+          <a class="nav-link" href="/log-list"{% if request.path == "/log-list" %} aria-current="page"{% endif %}>Logs</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="/user-list">Users</a>
+          <a class="nav-link" href="/user-list"{% if request.path == "/user-list" %} aria-current="page"{% endif %}>Users</a>
         </li>
         {% endif %}
         {% if user.is_authenticated %}

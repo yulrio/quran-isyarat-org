@@ -1,63 +1,44 @@
-{% extends "base.html" %} {%block title %} Titles {% endblock %} {% block
-content %}
-<div class="container">
-  <div class="card bg-light shadow">
-    <div class="card-header bg-success text-light">
-      <strong>Title List</strong>
-    </div>
-    <div class="card-body">
-      <div class="table-responsive">
-      <table class="table table-sm table-striped">
-        <thead>
-          <tr class="table-primary">
-            <th class="text-center">No</th>
-            <th class="text-center">Gloss</th>
-            <th class="text-center">Word</th>
-            <th class="text-center">Text</th>
-            <!-- <th class="text-center">Created at</th> -->
-            <th class="text-center">Updated at</th>
-{% if user.role == "admin" %}
-            <th width="90" class="text-center">
-              <a class="btn btn-sm btn-primary" role="button" href="/title-add">
-                <i class="fa-solid fa-plus"></i
-              ></a>
-            </th>
-{% endif %}
-          </tr>
-        </thead>
-        <tbody>
-          {% set count = namespace(value=1) %} {% for title in titles %}
-          <tr>
-            <td>{{ count.value }}</td>
-            <td>{{ title.gloss }}</td>
-            <td>{{ title.word }}</td>
-            <td>{{ title.text }}</td>
-            <!-- <td>{{ title.created_at }}</td> -->
-            <td>{{ title.updated_at }}</td>
-{% if user.role == "admin" %}
-            <td class="text-center">
-              <a
-                class="btn btn-sm btn-secondary"
-                role="button"
-                href="/title-edit/{{ title.id }}"
-              >
-                <i class="fa-solid fa-pen"></i
-              ></a>
-              <a
-                class="btn btn-sm btn-danger"
-                role="button"
-                href="/title-del/{{ title.id }}"
-              >
-                <i class="fa-solid fa-trash"></i
-              ></a>
-            </td>
-{% endif %}
-          </tr>
-          {% set count.value = count.value + 1 %} {% endfor%}
-        </tbody>
-      </table>
-      </div>
-    </div>
+{% extends "base.html" %}
+
+{% block title %}Titles{% endblock %}
+
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Titles</h1>
+    <p>{{ titles|length }} title{{ '' if titles|length == 1 else 's' }}</p>
   </div>
-</div>
-{% endblock%}
+  {% if user.role == "admin" %}<a class="btn btn-primary" href="/title-add">Add title</a>{% endif %}
+</header>
+<table class="table list-table stack">
+  <thead>
+    <tr>
+      <th scope="col" class="num">#</th>
+      <th scope="col">Gloss</th>
+      <th scope="col">Word</th>
+      <th scope="col">Text</th>
+      <th scope="col">Updated at</th>
+      {% if user.role == "admin" %}<th scope="col" class="acts">Actions</th>{% endif %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for title in titles %}
+    <tr>
+      <td class="num">{{ loop.index }}.</td>
+      <td class="term" data-th="Gloss">{{ title.gloss }}</td>
+      <td data-th="Word">{{ title.word }}</td>
+      <td data-th="Text">{{ title.text }}</td>
+      <td data-th="Updated">{{ title.updated_at }}</td>
+      {% if user.role == "admin" %}
+      <td class="acts">
+        <a href="/title-edit/{{ title.id }}" aria-label="Edit title {{ title.text }}">Edit</a>
+        <a class="act-delete" href="/title-del/{{ title.id }}" aria-label="Delete title {{ title.text }}">Delete</a>
+      </td>
+      {% endif %}
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No titles yet.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

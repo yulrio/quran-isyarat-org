@@ -37,14 +37,4 @@ $(document).ready(function () {
   $(".js-autosubmit select").on("change", function () {
     this.form.submit();
   });
-
-  // show the modal
-  $("img.img-thumbnail").click(function () {
-    var myModal = new bootstrap.Modal(document.getElementById("myModal"),{ keyboard: false });
-    
-    var myVar = $(this).data("my-var");
-    $("#frame").attr("src", myVar);
-    // $("#frame").parent()[0].load();
-    myModal.show();
-  });
 });

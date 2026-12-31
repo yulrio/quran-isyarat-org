@@ -1,36 +1,33 @@
 {% extends "base.html" %}
 
-{%block title %} Edit Log {% endblock %}
+{% block title %}Edit log{% endblock %}
 
 {% block content %}
-<div class="container">
-  <div class="card bg-light shadow">
-    <div class="card-header bg-success text-light">
-      <strong>Edit Log</strong>
-    </div>
-    <div class="card-body ">
-      <form method="POST" action="/log-edit/{{ data.id }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="mb-3">
-          <label for="log_type" class="form-label fw-bold">Log Type</label>
-          <select class="form-control" name="log_type">
-            <option value="default" {{ "selected" if data.log_type=="default" }}>Default</option>
-            <option value="warning" {{ "selected" if data.log_type=="warning" }}>Warning</option>
-            <option value="danger" {{ "selected" if data.log_type=="danger" }}>Danger</option>
-          </select>
-        </div>
-        <div class="mb-3">
-          <label for="data" class="form-label fw-bold">Data</label>
-          <textarea name="data" id="data" class="form-control">{{ data.data }}</textarea>
-        </div>
-        <div class="mb-3">
-          <input type="hidden" name="id" value="{{ data.id }}">
-          <a class="btn btn-sm btn-secondary" role="button" href="/log-list">
-            Back</a>
-          <button type="submit" class="btn btn-sm btn-warning">Edit Log</button>
-        </div>
-      </form>
-    </div>
+<div class="sheet">
+<header class="page-head">
+  <div>
+    <h1>Edit log</h1>
   </div>
+</header>
+  <form method="POST" action="/log-edit/{{ data.id }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label for="log_type" class="form-label">Log type</label>
+      <select class="form-select" name="log_type" id="log_type">
+        <option value="default" {{ "selected" if data.log_type=="default" }}>Default</option>
+        <option value="warning" {{ "selected" if data.log_type=="warning" }}>Warning</option>
+        <option value="danger" {{ "selected" if data.log_type=="danger" }}>Danger</option>
+      </select>
+    </div>
+    <div class="mb-3">
+      <label for="data" class="form-label">Data</label>
+      <textarea name="data" id="data" class="form-control" rows="6">{{ data.data }}</textarea>
+    </div>
+    <div class="form-actions">
+      <input type="hidden" name="id" value="{{ data.id }}">
+      <a class="btn btn-secondary" href="/log-list">Back</a>
+      <button type="submit" class="btn btn-primary">Save log</button>
+    </div>
+  </form>
 </div>
 {% endblock %}

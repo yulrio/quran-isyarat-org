@@ -57,6 +57,179 @@
     return selects.some(function (select) { return select.value !== select.dataset.initial; });
   }
 
+  // label timeline: runs of equal label values (IDs, not names: "ma" and "mā" differ)
+  var track = document.getElementById("label-track");
+  var labelNames = {};
+  var wordNames = {};
+  lists.label.forEach(function (item) { labelNames[item[0]] = item[1]; });
+  lists.word.forEach(function (item) { wordNames[item[0]] = item[1]; });
+  var rows = Array.prototype.map.call(labelSelects, function (select) { return select.closest("tr"); });
+  var runs = [];
+  var signature = null;
+  var current = -1;
+
+  function nameOf(value, names) {
+    return names[value] !== undefined ? names[value] : value;
+  }
+
+  function describe(run) {
+    var where = run.first === run.last ? "frame " + (run.first + 1) : "frames " + (run.first + 1) + " to " + (run.last + 1);
+    return (run.value === "" ? "Unlabelled" : nameOf(run.value, labelNames)) + ", " + where;
+  }
+
+  function buildTrack() {
+    if (!track) return;
+    var found = [];
+    for (var i = 0; i < labelSelects.length; i++) {
+      var value = labelSelects[i].value;
+      if (found.length && found[found.length - 1].value === value) found[found.length - 1].last = i;
+      else found.push({ value: value, first: i, last: i });
+    }
+    var next = found.map(function (run) { return run.value + ":" + run.first; }).join(",") + "/" + labelSelects.length;
+    if (next === signature) return;
+    signature = next;
+    runs = found;
+    var list = track.querySelector("ol");
+    var scrolled = list.scrollLeft;
+    var fragment = document.createDocumentFragment();
+    found.forEach(function (run) {
+      var item = document.createElement("li");
+      item.style.flexGrow = run.last - run.first + 1;
+      var button = document.createElement("button");
+      button.type = "button";
+      if (run.value === "") button.className = "is-empty";
+      button.dataset.first = run.first;
+      button.setAttribute("aria-label", describe(run));
+      button.title = describe(run);
+      var name = document.createElement("b");
+      name.textContent = run.value === "" ? "unlabelled" : nameOf(run.value, labelNames);
+      var start = document.createElement("small");
+      start.textContent = run.first + 1;
+      button.appendChild(name);
+      button.appendChild(start);
+      item.appendChild(button);
+      fragment.appendChild(item);
+    });
+    list.textContent = "";
+    list.appendChild(fragment);
+    list.scrollLeft = scrolled;
+    track.hidden = labelSelects.length === 0;
+    measure();
+  }
+
+  // keeps the preview and jumped-to rows clear of the sticky track and save bar
+  function measure() {
+    if (!track) return;
+    var height = track.offsetHeight + 8;
+    document.documentElement.style.setProperty("--track-h", height + "px");
+    document.documentElement.style.scrollPaddingTop = height + "px";
+    var bar = form.querySelector(".save-bar");
+    if (bar) document.documentElement.style.scrollPaddingBottom = bar.offsetHeight + 8 + "px";
+  }
+
+  function markSegment() {
+    if (!track) return;
+    var buttons = track.querySelectorAll("button");
+    runs.forEach(function (run, index) {
+      if (current >= run.first && current <= run.last) buttons[index].setAttribute("aria-current", "true");
+      else buttons[index].removeAttribute("aria-current");
+    });
+  }
+
+  // large preview of the selected frame (wide screens)
+  var wide = window.matchMedia("(min-width: 992px)");
+  var preview = document.getElementById("preview-image");
+  var missing = document.getElementById("preview-missing");
+
+  function describeCurrent() {
+    if (!preview || current < 0) return;
+    var label = labelSelects[current].value;
+    var word = wordSelects[current].value;
+    document.getElementById("preview-label").textContent = label === "" ? "Unlabelled" : nameOf(label, labelNames);
+    document.getElementById("preview-detail").textContent = "Frame " + (current + 1) + " of " + rows.length +
+      " · word: " + (word === "" ? "none" : nameOf(word, wordNames));
+  }
+
+  function selectRow(index) {
+    if (index < 0 || index === current) return;
+    if (current >= 0) rows[current].classList.remove("is-current");
+    current = index;
+    rows[current].classList.add("is-current");
+    markSegment();
+    if (!preview || !wide.matches) return;
+    var thumb = rows[current].querySelector("img");
+    missing.hidden = true;
+    preview.hidden = false;
+    preview.alt = "Frame " + (current + 1);
+    preview.src = thumb.getAttribute("src");
+    describeCurrent();
+  }
+
+  if (preview) {
+    preview.addEventListener("error", function () {
+      preview.hidden = true;
+      missing.hidden = false;
+      missing.textContent = "Image file missing";
+    });
+    preview.addEventListener("load", function () {
+      preview.hidden = false;
+      missing.hidden = true;
+    });
+  }
+
+  // a broken thumbnail says so instead of showing an empty box
+  form.addEventListener("error", function (event) {
+    var button = event.target.closest && event.target.closest(".thumb");
+    if (button) button.classList.add("is-missing");
+  }, true);
+  Array.prototype.forEach.call(form.querySelectorAll(".thumb img"), function (image) {
+    if (image.complete && image.getAttribute("src") && image.naturalWidth === 0 && image.loading !== "lazy") {
+      image.parentNode.classList.add("is-missing");
+    }
+  });
+
+  form.addEventListener("focusin", function (event) {
+    var row = event.target.closest("tbody tr");
+    if (row) selectRow(rows.indexOf(row));
+  });
+
+  // preview on wide screens, dialog on phones
+  form.addEventListener("click", function (event) {
+    var thumb = event.target.closest(".thumb, img.img-thumbnail");
+    if (!thumb) return;
+    var image = thumb.tagName === "IMG" ? thumb : thumb.querySelector("img");
+    selectRow(rows.indexOf(thumb.closest("tr")));
+    if (wide.matches && preview) return;
+    var large = document.getElementById("frame");
+    large.src = image.getAttribute("src");
+    large.alt = "Frame " + (current + 1);
+    bootstrap.Modal.getOrCreateInstance(document.getElementById("myModal")).show();
+  });
+
+  if (track) {
+    track.addEventListener("click", function (event) {
+      var button = event.target.closest("button[data-first]");
+      if (!button) return;
+      var index = Number(button.dataset.first);
+      // instant: Bootstrap turns on smooth scrolling, too slow over hundreds of rows
+      rows[index].scrollIntoView({ block: "start", behavior: "instant" });
+      labelSelects[index].focus({ preventScroll: true });
+      selectRow(index);
+    });
+    window.addEventListener("resize", measure);
+  }
+
+  // many changes at once (range, restore) redraw only once
+  var scheduled = false;
+  function schedule() {
+    if (scheduled) return;
+    scheduled = true;
+    window.requestAnimationFrame(function () {
+      scheduled = false;
+      refresh();
+    });
+  }
+
   function refresh() {
     var empty = 0;
     for (var i = 0; i < labelSelects.length; i++) {
@@ -64,6 +237,9 @@
     }
     document.getElementById("unlabelled").textContent = empty;
     document.getElementById("unsaved").classList.toggle("d-none", !isDirty());
+    buildTrack();
+    markSegment();
+    describeCurrent();
   }
 
   // range tool
@@ -93,7 +269,7 @@
       if (rangeWord.value) setValue(wordSelects[i], rangeWord.value);
     }
     message.textContent = "Applied to frames " + first + " to " + last + ". Press Save to keep the changes.";
-    refresh();
+    schedule();
   }
 
   document.getElementById("range-apply").addEventListener("click", applyRange);
@@ -117,11 +293,11 @@
       var source = previous.querySelector('select[name="' + name + '"]');
       if (source.value) setValue(row.querySelector('select[name="' + name + '"]'), source.value);
     });
-    refresh();
+    schedule();
   });
 
   form.addEventListener("change", function (event) {
-    if (event.target.name === "label_id" || event.target.name === "word_id") refresh();
+    if (event.target.name === "label_id" || event.target.name === "word_id") schedule();
   });
   form.addEventListener("submit", function () { submitting = true; });
   window.addEventListener("pageshow", function () {
@@ -139,4 +315,5 @@
     button.classList.remove("d-none");
   });
   refresh();
+  if (wide.matches) selectRow(rows.length ? 0 : -1);
 })();

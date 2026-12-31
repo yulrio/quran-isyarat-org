@@ -1,52 +1,43 @@
-{% extends "base.html" %} {%block title %} Add Video {% endblock %} {% block
-content %}
-<div class="container">
-  <div class="card bg-light shadow">
-    <div class="card-header bg-success text-light">
-      <strong>Add Video</strong>
-    </div>
-    <div class="card-body">
-      <form method="POST" action="/video-add" enctype="multipart/form-data">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <div class="mb-3">
-          <label for="signer" class="form-labe fw-bold">Signer</label>
-          <select class="form-control" name="signer">
-            <option value="signer-1">Signer-1</option>
-            <option value="signer-2">Signer-2</option>
-            <option value="signer-3">Signer-3</option>
-            <option value="signer-4">Signer-4</option>
-            <option value="signer-5">Signer-5</option>
-          </select>
-        </div>
-        <div class="mb-3">
-          <label for="Title" class="form-labe fw-bold">Title</label>
-          <select class="form-control" name="title_id">
-            <option value=""></option>
-            {% for title in titles %}
-            <option value="{{ title.id }}">{{ title.text }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="mb-3">
-          <label for="video" class="form-label">Video</label>
-          <input
-            type="file"
-            class="form-control"
-            name="file"
-            id="file"
-            placeholder="Enter file"
-          />
-        </div>
-        <div class="mb-3">
-          <a class="btn btn-sm btn-secondary" role="button" href="/video-list">
-            Back</a
-          >
-          <button type="submit" class="btn btn-sm btn-primary">
-            Add Video
-          </button>
-        </div>
-      </form>
-    </div>
+{% extends "base.html" %}
+
+{% block title %}Add video{% endblock %}
+
+{% block content %}
+<div class="sheet">
+<header class="page-head">
+  <div>
+    <h1>Add video</h1>
   </div>
+</header>
+  <form method="POST" action="/video-add" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label for="signer" class="form-label">Signer</label>
+      <select class="form-select" name="signer" id="signer">
+        <option value="signer-1">Signer-1</option>
+        <option value="signer-2">Signer-2</option>
+        <option value="signer-3">Signer-3</option>
+        <option value="signer-4">Signer-4</option>
+        <option value="signer-5">Signer-5</option>
+      </select>
+    </div>
+    <div class="mb-3">
+      <label for="title_id" class="form-label">Title</label>
+      <select class="form-select" name="title_id" id="title_id">
+        <option value=""></option>
+        {% for title in titles %}
+        <option value="{{ title.id }}">{{ title.text }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="mb-3">
+      <label for="file" class="form-label">Video file (.mp4)</label>
+      <input type="file" class="form-control" name="file" id="file">
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="/video-list">Back</a>
+      <button type="submit" class="btn btn-primary">Add video</button>
+    </div>
+  </form>
 </div>
-{% endblock%}
+{% endblock %}
