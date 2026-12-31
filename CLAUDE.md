@@ -1,0 +1,56 @@
+# CLAUDE.md
+
+Panduan untuk Claude Code saat bekerja di repositori ini.
+
+## Tentang aplikasi
+
+Aplikasi web Flask untuk mengelola dataset video isyarat Al-Qur'an (quranisyarat.org): video diunggah, dipecah menjadi frame dengan OpenCV, lalu tiap frame diberi label dan kata.
+
+## Menjalankan di laptop
+
+```bash
+./run_local.sh              # gunicorn di http://127.0.0.1:5050
+PORT=5051 ./run_local.sh    # port lain
+```
+
+Pasang ulang dependensi:
+
+```bash
+python3 -m venv venv
+venv/bin/python -m pip install -r requirements.txt
+```
+
+Path proyek mengandung spasi: selalu beri tanda kutip, dan panggil `venv/bin/python -m ...` alih-alih skrip di `venv/bin`.
+
+## Database
+
+- MySQL 8 lokal di port 3306, database `db_isyarah`, akun aplikasi ada di `app/.env` (contoh: `app/example.env`). Jangan commit atau tampilkan isi `.env`.
+- Cadangan SQL: `../database.sql` (dump MariaDB 10.11). Bila diimpor ke MySQL 8, baris pertamanya (`/*M!999999\- enable the sandbox mode */`) harus dilewati: `tail -n +2 ../database.sql | mysql ...`. Impor ini menghapus dan membuat ulang tabel, jadi minta persetujuan dulu.
+- `create_app()` memanggil `db.create_all()`: hanya membuat tabel yang belum ada, tidak memigrasi kolom.
+
+## Struktur
+
+- `main.py`: titik masuk (`app = create_app()`).
+- `app/__init__.py`: konfigurasi dan registrasi blueprint (semua `url_prefix='/'`).
+- `app/models.py`: `User`, `Log`, `Video`, `Frame`, `Label`, `Word`, `Title`.
+- `app/routes/`: satu file per blueprint.
+- `app/templates/`, `app/static/`: tampilan.
+- `app/datasets/videos/` dan `app/datasets/frames/<nama_video>/`: data, tidak dilacak Git.
+- `forms.py`: form WTForms untuk tambah pengguna.
+
+## Hal yang perlu diperhatikan
+
+- Jalankan dari folder ini; kode memakai path relatif `app/datasets/...`.
+- `python main.py` membuka `0.0.0.0:5000` dengan debug aktif. Jangan dipakai; port 5000 di laptop ini juga dipakai layanan lain.
+- `start_isyarahquran.sh` khusus server (`/var/www/...`).
+- `migrate.py` menulis ke SQLite (`instance/database.sqlite`), bukan ke database aplikasi.
+- `lowercase.py` mengganti nama file di `app/datasets/videos` secara massal.
+- Hapus video (`/video-del/<id>`) selalu menghapus data video dan frame di database. File video dan folder frame hanya terhapus bila file videonya ada di disk, jadi di laptop ini (tanpa file video) datanya hilang tetapi folder frame tertinggal.
+- `/signup` terbuka untuk siapa saja, dan setelah membuat akun mengarah ke `views.home` yang tidak ada (error).
+- Belum ada tes otomatis. Uji perubahan lewat Flask test client atau browser, hindari rute yang menulis/menghapus data.
+
+## Kondisi data di laptop (31 Des 2026)
+
+- Folder `videos/` kosong (database mencatat 361 video).
+- Frame: 17.249 file tersedia dari 107.992 baris (74 dari 361 video).
+- Sisanya perlu disalin dari server.
